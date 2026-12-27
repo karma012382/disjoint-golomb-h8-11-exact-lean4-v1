@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this package, please cite it as below."
+title: "Disjoint Golomb rulers: H(8,11) = 93 and neighbouring exact values"
+version: "1.0.0"
+date-released: 2026-12-27
+license: MIT
+type: software
+repository-code: "https://github.com/karma012382/disjoint-golomb-h8-11-exact-lean4-v1"
+authors:
+  - family-names: Kim
+    given-names: Kangsu
+    affiliation: "KΛRMA Research"
+    orcid: "https://orcid.org/0009-0003-3133-8151"
+    email: KARMA082@proton.me
+keywords:
+  - Golomb ruler
+  - disjoint Golomb rulers
+  - Sidon set
+  - exhaustive search
+  - Lean 4
+abstract: >-
+  H(I,J) is the least N such that {1,...,N} contains I pairwise disjoint Golomb rulers with J marks.
+  This package determines H(8,11) = 93, H(8,12) = 108, H(9,12) = 113, H(8,13) = 128, H(I,14) for
+  5 <= I <= 9 and H(I,15) for 2 <= I <= 7, and shows 131 <= H(9,13) <= 135 and
+  135 <= H(10,13) <= 138. Upper bounds, the known values for J <= 8 and the regular tails for J = 9..13
+  are proved in Lean 4 (v4.37.1, no Mathlib, no axioms). Lower bounds above I*J for J >= 9 come from
+  two exhaustive C programs with separate enumerations and searches. Where used in Lean, these
+  exclusions enter as explicit hypotheses.

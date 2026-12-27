@@ -1,0 +1,11 @@
+name = "disjoint-golomb-h8-11-exact-lean4"
+version = "1.0.0"
+defaultTargets = ["DisjointGolomb"]
+srcDir = "src"
+moreLeanArgs = ["-j1"]
+leanOptions = {autoImplicit = false, warningAsError = true}
+
+[[lean_lib]]
+name = "DisjointGolomb"
+roots = ["DisjointGolomb"]
+globs = ["DisjointGolomb", "DisjointGolomb.+"]

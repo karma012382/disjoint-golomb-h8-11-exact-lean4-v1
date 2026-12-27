@@ -1,0 +1,255 @@
+== definitions 11 (def 10, inductive 1) ==
+[DisjointGolomb.Definitions]
+def DisjointGolomb.Disj : List Nat → List Nat → Prop :=
+  fun r s => ∀ (x : Nat), List.instMembership.mem r x → Not (List.instMembership.mem s x)
+
+[DisjointGolomb.Definitions]
+def DisjointGolomb.Distinct : List Nat → Prop :=
+  fun x => List.brecOn x DisjointGolomb.Distinct._f
+
+[DisjointGolomb.Definitions]
+def DisjointGolomb.Distinct._f : (x : List Nat) → List.below x → Prop :=
+  fun x f =>
+  DisjointGolomb.Distinct.match_1 (fun x => List.below x → Prop) x (fun _ x => True)
+    (fun x r x_1 => And (Not (List.instMembership.mem r x)) x_1.1) f
+
+[DisjointGolomb.Definitions]
+def DisjointGolomb.Distinct.match_1 : (motive : List Nat → Sort u_1) →
+  (x : List Nat) →
+    (Unit → motive List.nil) → ((x : Nat) → (r : List Nat) → motive (List.cons x r)) → motive x :=
+  fun motive x h_1 h_2 => List.casesOn x (h_1 Unit.unit) fun head tail => h_2 head tail
+
+[DisjointGolomb.Definitions]
+def DisjointGolomb.HasDGR : Nat → Nat → Nat → Prop :=
+  fun I J N => Exists fun R => DisjointGolomb.IsDGR I J N R
+
+[DisjointGolomb.Definitions]
+inductive DisjointGolomb.IsDGR : Nat → Nat → Nat → List (List Nat) → Prop
+  | DisjointGolomb.IsDGR.mk : ∀ {I J N : Nat} {R : List (List Nat)},
+  Eq R.length I →
+    (∀ (r : List Nat), List.instMembership.mem R r → Eq r.length J) →
+      (∀ (r : List Nat), List.instMembership.mem R r → DisjointGolomb.Distinct r) →
+        (∀ (r : List Nat),
+            List.instMembership.mem R r →
+              ∀ (x : Nat), List.instMembership.mem r x → instLENat.le 1 x) →
+          (∀ (r : List Nat),
+              List.instMembership.mem R r →
+                ∀ (x : Nat), List.instMembership.mem r x → instLENat.le x N) →
+            (∀ (r : List Nat), List.instMembership.mem R r → DisjointGolomb.Sidon r) →
+              DisjointGolomb.PairDisj R → DisjointGolomb.IsDGR I J N R
+
+[DisjointGolomb.Definitions]
+def DisjointGolomb.IsH : Nat → Nat → Nat → Prop :=
+  fun I J N =>
+  And (instLTNat.lt 0 N)
+    (And (DisjointGolomb.HasDGR I J N)
+      (∀ (M : Nat), instLTNat.lt 0 M → instLTNat.lt M N → Not (DisjointGolomb.HasDGR I J M)))
+
+[DisjointGolomb.Definitions]
+def DisjointGolomb.PairDisj : List (List Nat) → Prop :=
+  fun x => List.brecOn x DisjointGolomb.PairDisj._f
+
+[DisjointGolomb.Definitions]
+def DisjointGolomb.PairDisj._f : (x : List (List Nat)) → List.below x → Prop :=
+  fun x f =>
+  DisjointGolomb.PairDisj.match_1 (fun x => List.below x → Prop) x (fun _ x => True)
+    (fun r R x => And (∀ (s : List Nat), List.instMembership.mem R s → DisjointGolomb.Disj r s) x.1)
+    f
+
+[DisjointGolomb.Definitions]
+def DisjointGolomb.PairDisj.match_1 : (motive : List (List Nat) → Sort u_1) →
+  (x : List (List Nat)) →
+    (Unit → motive List.nil) →
+      ((r : List Nat) → (R : List (List Nat)) → motive (List.cons r R)) → motive x :=
+  fun motive x h_1 h_2 => List.casesOn x (h_1 Unit.unit) fun head tail => h_2 head tail
+
+[DisjointGolomb.Definitions]
+def DisjointGolomb.Sidon : List Nat → Prop :=
+  fun r =>
+  ∀ (a : Nat),
+    List.instMembership.mem r a →
+      ∀ (b : Nat),
+        List.instMembership.mem r b →
+          ∀ (c : Nat),
+            List.instMembership.mem r c →
+              ∀ (d : Nat),
+                List.instMembership.mem r d →
+                  Eq (instHAdd.hAdd a b) (instHAdd.hAdd c d) →
+                    Or (And (Eq a c) (Eq b d)) (And (Eq a d) (Eq b c))
+
+== theorems 45 ==
+theorem DisjointGolomb.family_8_11_93 : DisjointGolomb.HasDGR 8 11 93
+
+theorem DisjointGolomb.H_8_11_eq_93 : Not (DisjointGolomb.HasDGR 8 11 92) → DisjointGolomb.IsH 8 11 93
+
+theorem DisjointGolomb.H_8_11_le_93 : ∀ {N : Nat}, DisjointGolomb.IsH 8 11 N → instLENat.le N 93
+
+theorem DisjointGolomb.column_1 : ∀ (I : Nat), instLENat.le 1 I → DisjointGolomb.IsH I 1 (instHMul.hMul I 1)
+
+theorem DisjointGolomb.column_2 : ∀ (I : Nat), instLENat.le 1 I → DisjointGolomb.IsH I 2 (instHMul.hMul I 2)
+
+theorem DisjointGolomb.column_3 : And (DisjointGolomb.IsH 1 3 4)
+  (∀ (I : Nat), instLENat.le 2 I → DisjointGolomb.IsH I 3 (instHMul.hMul I 3))
+
+theorem DisjointGolomb.column_4 : And (DisjointGolomb.IsH 1 4 7)
+  (And (DisjointGolomb.IsH 2 4 9)
+    (∀ (I : Nat), instLENat.le 3 I → DisjointGolomb.IsH I 4 (instHMul.hMul I 4)))
+
+theorem DisjointGolomb.column_5 : And (DisjointGolomb.IsH 1 5 12)
+  (And (DisjointGolomb.IsH 2 5 13)
+    (And (DisjointGolomb.IsH 3 5 16)
+      (∀ (I : Nat), instLENat.le 4 I → DisjointGolomb.IsH I 5 (instHMul.hMul I 5))))
+
+theorem DisjointGolomb.column_6 : And (DisjointGolomb.IsH 1 6 18)
+  (And (DisjointGolomb.IsH 2 6 19)
+    (And (DisjointGolomb.IsH 3 6 21)
+      (∀ (I : Nat), instLENat.le 4 I → DisjointGolomb.IsH I 6 (instHMul.hMul I 6))))
+
+theorem DisjointGolomb.column_7 : And (DisjointGolomb.IsH 1 7 26)
+  (And (DisjointGolomb.IsH 2 7 27)
+    (And (DisjointGolomb.IsH 3 7 30)
+      (And (DisjointGolomb.IsH 4 7 32)
+        (∀ (I : Nat), instLENat.le 5 I → DisjointGolomb.IsH I 7 (instHMul.hMul I 7)))))
+
+theorem DisjointGolomb.column_8 : And (DisjointGolomb.IsH 1 8 35)
+  (And (DisjointGolomb.IsH 2 8 37)
+    (And (DisjointGolomb.IsH 3 8 38)
+      (And (DisjointGolomb.IsH 4 8 41)
+        (And (DisjointGolomb.IsH 5 8 44)
+          (∀ (I : Nat), instLENat.le 6 I → DisjointGolomb.IsH I 8 (instHMul.hMul I 8))))))
+
+theorem DisjointGolomb.H_9_tail : ∀ (I : Nat), instLENat.le 7 I → DisjointGolomb.IsH I 9 (instHMul.hMul I 9)
+
+theorem DisjointGolomb.H_10_tail : ∀ (I : Nat), instLENat.le 8 I → DisjointGolomb.IsH I 10 (instHMul.hMul I 10)
+
+theorem DisjointGolomb.H_11_tail : ∀ (I : Nat), instLENat.le 9 I → DisjointGolomb.IsH I 11 (instHMul.hMul I 11)
+
+theorem DisjointGolomb.H_12_tail : ∀ (I : Nat), instLENat.le 10 I → DisjointGolomb.IsH I 12 (instHMul.hMul I 12)
+
+theorem DisjointGolomb.H_13_tail : ∀ (I : Nat), instLENat.le 12 I → DisjointGolomb.IsH I 13 (instHMul.hMul I 13)
+
+theorem DisjointGolomb.column_9_of_excluded : Not (DisjointGolomb.HasDGR 1 9 44) →
+  Not (DisjointGolomb.HasDGR 2 9 45) →
+    Not (DisjointGolomb.HasDGR 3 9 48) →
+      Not (DisjointGolomb.HasDGR 4 9 51) →
+        Not (DisjointGolomb.HasDGR 5 9 53) →
+          Not (DisjointGolomb.HasDGR 6 9 57) →
+            And (DisjointGolomb.IsH 1 9 45)
+              (And (DisjointGolomb.IsH 2 9 46)
+                (And (DisjointGolomb.IsH 3 9 49)
+                  (And (DisjointGolomb.IsH 4 9 52)
+                    (And (DisjointGolomb.IsH 5 9 54)
+                      (And (DisjointGolomb.IsH 6 9 58)
+                        (∀ (I : Nat),
+                          instLENat.le 7 I → DisjointGolomb.IsH I 9 (instHMul.hMul I 9)))))))
+
+theorem DisjointGolomb.column_10_of_excluded : Not (DisjointGolomb.HasDGR 1 10 55) →
+  Not (DisjointGolomb.HasDGR 2 10 58) →
+    Not (DisjointGolomb.HasDGR 3 10 60) →
+      Not (DisjointGolomb.HasDGR 4 10 63) →
+        Not (DisjointGolomb.HasDGR 5 10 66) →
+          Not (DisjointGolomb.HasDGR 6 10 69) →
+            Not (DisjointGolomb.HasDGR 7 10 73) →
+              And (DisjointGolomb.IsH 1 10 56)
+                (And (DisjointGolomb.IsH 2 10 59)
+                  (And (DisjointGolomb.IsH 3 10 61)
+                    (And (DisjointGolomb.IsH 4 10 64)
+                      (And (DisjointGolomb.IsH 5 10 67)
+                        (And (DisjointGolomb.IsH 6 10 70)
+                          (And (DisjointGolomb.IsH 7 10 74)
+                            (∀ (I : Nat),
+                              instLENat.le 8 I → DisjointGolomb.IsH I 10 (instHMul.hMul I 10))))))))
+
+theorem DisjointGolomb.column_11_of_excluded : Not (DisjointGolomb.HasDGR 1 11 72) →
+  Not (DisjointGolomb.HasDGR 2 11 74) →
+    Not (DisjointGolomb.HasDGR 3 11 76) →
+      Not (DisjointGolomb.HasDGR 4 11 79) →
+        Not (DisjointGolomb.HasDGR 5 11 81) →
+          Not (DisjointGolomb.HasDGR 6 11 84) →
+            Not (DisjointGolomb.HasDGR 7 11 87) →
+              Not (DisjointGolomb.HasDGR 8 11 92) →
+                And (DisjointGolomb.IsH 1 11 73)
+                  (And (DisjointGolomb.IsH 2 11 75)
+                    (And (DisjointGolomb.IsH 3 11 77)
+                      (And (DisjointGolomb.IsH 4 11 80)
+                        (And (DisjointGolomb.IsH 5 11 82)
+                          (And (DisjointGolomb.IsH 6 11 85)
+                            (And (DisjointGolomb.IsH 7 11 88)
+                              (And (DisjointGolomb.IsH 8 11 93)
+                                (∀ (I : Nat),
+                                  instLENat.le 9 I →
+                                    DisjointGolomb.IsH I 11 (instHMul.hMul I 11)))))))))
+
+theorem DisjointGolomb.column_12_of_excluded : Not (DisjointGolomb.HasDGR 1 12 85) →
+  Not (DisjointGolomb.HasDGR 2 12 88) →
+    Not (DisjointGolomb.HasDGR 3 12 91) →
+      Not (DisjointGolomb.HasDGR 4 12 95) →
+        Not (DisjointGolomb.HasDGR 5 12 97) →
+          Not (DisjointGolomb.HasDGR 6 12 100) →
+            Not (DisjointGolomb.HasDGR 7 12 104) →
+              Not (DisjointGolomb.HasDGR 8 12 107) →
+                Not (DisjointGolomb.HasDGR 9 12 112) →
+                  And (DisjointGolomb.IsH 1 12 86)
+                    (And (DisjointGolomb.IsH 2 12 89)
+                      (And (DisjointGolomb.IsH 3 12 92)
+                        (And (DisjointGolomb.IsH 4 12 96)
+                          (And (DisjointGolomb.IsH 5 12 98)
+                            (And (DisjointGolomb.IsH 6 12 101)
+                              (And (DisjointGolomb.IsH 7 12 105)
+                                (And (DisjointGolomb.IsH 8 12 108)
+                                  (And (DisjointGolomb.IsH 9 12 113)
+                                    (∀ (I : Nat),
+                                      instLENat.le 10 I →
+                                        DisjointGolomb.IsH I 12 (instHMul.hMul I 12))))))))))
+
+theorem DisjointGolomb.H_1_13_of_excluded : Not (DisjointGolomb.HasDGR 1 13 106) → DisjointGolomb.IsH 1 13 107
+
+theorem DisjointGolomb.H_2_13_of_excluded : Not (DisjointGolomb.HasDGR 2 13 107) → DisjointGolomb.IsH 2 13 108
+
+theorem DisjointGolomb.H_3_13_of_excluded : Not (DisjointGolomb.HasDGR 3 13 112) → DisjointGolomb.IsH 3 13 113
+
+theorem DisjointGolomb.H_4_13_of_excluded : Not (DisjointGolomb.HasDGR 4 13 114) → DisjointGolomb.IsH 4 13 115
+
+theorem DisjointGolomb.H_5_13_of_excluded : Not (DisjointGolomb.HasDGR 5 13 117) → DisjointGolomb.IsH 5 13 118
+
+theorem DisjointGolomb.H_6_13_of_excluded : Not (DisjointGolomb.HasDGR 6 13 120) → DisjointGolomb.IsH 6 13 121
+
+theorem DisjointGolomb.H_7_13_of_excluded : Not (DisjointGolomb.HasDGR 7 13 123) → DisjointGolomb.IsH 7 13 124
+
+theorem DisjointGolomb.H_8_13_of_excluded : Not (DisjointGolomb.HasDGR 8 13 127) → DisjointGolomb.IsH 8 13 128
+
+theorem DisjointGolomb.has_10_13_138 : DisjointGolomb.HasDGR 10 13 138
+
+theorem DisjointGolomb.H_1_14_of_excluded : Not (DisjointGolomb.HasDGR 1 14 127) → DisjointGolomb.IsH 1 14 128
+
+theorem DisjointGolomb.H_2_14_of_excluded : Not (DisjointGolomb.HasDGR 2 14 129) → DisjointGolomb.IsH 2 14 130
+
+theorem DisjointGolomb.H_3_14_of_excluded : Not (DisjointGolomb.HasDGR 3 14 131) → DisjointGolomb.IsH 3 14 132
+
+theorem DisjointGolomb.H_4_14_of_excluded : Not (DisjointGolomb.HasDGR 4 14 132) → DisjointGolomb.IsH 4 14 133
+
+theorem DisjointGolomb.H_5_14_of_excluded : Not (DisjointGolomb.HasDGR 5 14 135) → DisjointGolomb.IsH 5 14 136
+
+theorem DisjointGolomb.H_6_14_of_excluded : Not (DisjointGolomb.HasDGR 6 14 140) → DisjointGolomb.IsH 6 14 141
+
+theorem DisjointGolomb.H_7_14_of_excluded : Not (DisjointGolomb.HasDGR 7 14 143) → DisjointGolomb.IsH 7 14 144
+
+theorem DisjointGolomb.H_8_14_of_excluded : Not (DisjointGolomb.HasDGR 8 14 147) → DisjointGolomb.IsH 8 14 148
+
+theorem DisjointGolomb.H_9_14_of_excluded : Not (DisjointGolomb.HasDGR 9 14 151) → DisjointGolomb.IsH 9 14 152
+
+theorem DisjointGolomb.H_1_15_of_excluded : Not (DisjointGolomb.HasDGR 1 15 151) → DisjointGolomb.IsH 1 15 152
+
+theorem DisjointGolomb.H_2_15_of_excluded : Not (DisjointGolomb.HasDGR 2 15 152) → DisjointGolomb.IsH 2 15 153
+
+theorem DisjointGolomb.H_3_15_of_excluded : Not (DisjointGolomb.HasDGR 3 15 156) → DisjointGolomb.IsH 3 15 157
+
+theorem DisjointGolomb.H_4_15_of_excluded : Not (DisjointGolomb.HasDGR 4 15 158) → DisjointGolomb.IsH 4 15 159
+
+theorem DisjointGolomb.H_5_15_of_excluded : Not (DisjointGolomb.HasDGR 5 15 162) → DisjointGolomb.IsH 5 15 163
+
+theorem DisjointGolomb.H_6_15_of_excluded : Not (DisjointGolomb.HasDGR 6 15 164) → DisjointGolomb.IsH 6 15 165
+
+theorem DisjointGolomb.H_7_15_of_excluded : Not (DisjointGolomb.HasDGR 7 15 168) → DisjointGolomb.IsH 7 15 169
+
+STATEMENTS definitions=11 def=10 inductive=1 theorems=45 modules=1 other=0
