@@ -4,7 +4,11 @@
   python verify.py               all checks; success ends with BAD=0 and EXIT=0
   python verify.py --force-fail  plant faults one at a time; EXIT=1 if every fault is caught,
                                  EXIT=3 if one is missed, EXIT=2 if the honest controls fail
-  python verify.py --search      also repeat every exhaustive C search (several hours)
+  python verify.py --search      also repeat all cells of data/weights.txt (several hours)
+
+  Add --records-only to either of the first two commands for a package audit without a
+  Lean rebuild or any search. Checks files, sources, documents, integer rows A-E and H.
+  The default commands retain the full verification workflow.
 
 Steps of the normal run (all output is ASCII):
    1. files       required files and their number, toolchain pin, lakefile (no dependencies, options),
@@ -22,8 +26,9 @@ Steps of the normal run (all output is ASCII):
    7. docs        README.md, MANUSCRIPT.md, MANUSCRIPT.tex, SUMMARY_KO.md, CITATION.cff carry the
                   pinned numbers; the theorem order is the same in README.md, STATEMENTS.txt and PUBLIC
    8. tex         MANUSCRIPT.tex: environments, braces, citations, the sections of MANUSCRIPT.md
-   8b. search     search/run_search.py: both C programs repeat the exclusions with J <= 12 (C compiler
+   8b. search     search/run_search.py: both C programs replay selected cells of data/weights.txt, J <= 12 (C compiler
                   needed; otherwise an explicit WARNING)
+                  (9,13,131) is checked from search_matrix.c and dgr5.cpp records only.
    9. build       serial `lake build +Module:olean`, one module at a time in import order;
                   the lakefile sets -j1, autoImplicit=false and warningAsError=true
   10. axioms      `#print axioms` of every public theorem: no axioms
@@ -53,14 +58,14 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 PKG = 'DisjointGolomb'
 TOOLCHAIN = 'leanprover/lean4:v4.37.1'
 LEAN_VERSION = '4.37.1'
-DATE = '2026-12-27'
+DATE = '2026-12-28'
 
 PUBLIC = ['family_8_11_93', 'H_8_11_eq_93', 'H_8_11_le_93', 'column_1', 'column_2', 'column_3', 'column_4',
           'column_5', 'column_6', 'column_7', 'column_8', 'H_9_tail', 'H_10_tail', 'H_11_tail', 'H_12_tail',
           'H_13_tail', 'column_9_of_excluded', 'column_10_of_excluded', 'column_11_of_excluded',
           'column_12_of_excluded', 'H_1_13_of_excluded', 'H_2_13_of_excluded', 'H_3_13_of_excluded',
           'H_4_13_of_excluded', 'H_5_13_of_excluded', 'H_6_13_of_excluded', 'H_7_13_of_excluded',
-          'H_8_13_of_excluded', 'has_10_13_138', 'H_1_14_of_excluded', 'H_2_14_of_excluded',
+          'H_8_13_of_excluded', 'has_9_13_135', 'has_10_13_138', 'has_11_13_148', 'H_1_14_of_excluded', 'H_2_14_of_excluded',
           'H_3_14_of_excluded', 'H_4_14_of_excluded', 'H_5_14_of_excluded', 'H_6_14_of_excluded',
           'H_7_14_of_excluded', 'H_8_14_of_excluded', 'H_9_14_of_excluded', 'H_1_15_of_excluded',
           'H_2_15_of_excluded', 'H_3_15_of_excluded', 'H_4_15_of_excluded', 'H_5_15_of_excluded',
@@ -69,10 +74,12 @@ PUBLIC_NAMES = [PKG + '.' + n for n in PUBLIC]
 
 # measured values (the documents state the same numbers)
 SCAN_PINS = {'modules': 52, 'decls': 1791, 'theorems': 825, 'aux': 66, 'reach': 2637, 'axioms': 0, 'tops': 179, 'bad': 0}
-STMT_PINS = {'definitions': 11, 'def': 10, 'inductive': 1, 'theorems': 45, 'modules': 1, 'other': 0}
+STMT_PINS = {'definitions': 11, 'def': 10, 'inductive': 1, 'theorems': 47, 'modules': 1, 'other': 0}
 NANODA_DECLS = 2719
-CHECKER_CHECKS = 85106
-LISTED_FILES = 76      # files listed in SHA256SUMS.txt (every file except SHA256SUMS.txt itself)
+RECORDS_ONLY = False
+CHECKER_CHECKS = 85118
+RECORD_CHECKS = 84980
+LISTED_FILES = 81      # files listed in SHA256SUMS.txt (every file except SHA256SUMS.txt itself)
 
 REQUIRED = ['README.md', 'MANUSCRIPT.md', 'MANUSCRIPT.tex', 'MANUSCRIPT.pdf', 'SUMMARY_KO.md',
             'CITATION.cff', 'LICENSE', 'lean-toolchain', 'lakefile.toml', '.gitattributes', 'verify.py',
@@ -80,7 +87,8 @@ REQUIRED = ['README.md', 'MANUSCRIPT.md', 'MANUSCRIPT.tex', 'MANUSCRIPT.pdf', 'S
             'src/DisjointGolomb/Definitions.lean', 'tools/AxiomScan.lean', 'tools/AllAxioms.lean',
             'tools/Statements.lean', 'data/exclusions.txt', 'data/families.json', 'data/values.json',
             'data/weights.txt', 'search/common.h', 'search/run_search.py', 'search/search_lists.c',
-            'search/search_matrix.c']
+            'search/search_matrix.c', 'search/dgr5.cpp', 'records/README_KO.md',
+            'records/M913_N131.log', 'records/pk131.log', 'records/w131.txt']
 LAKEFILE = '''name = "disjoint-golomb-h8-11-exact-lean4"
 version = "1.0.0"
 defaultTargets = ["DisjointGolomb"]
@@ -93,15 +101,15 @@ name = "DisjointGolomb"
 roots = ["DisjointGolomb"]
 globs = ["DisjointGolomb", "DisjointGolomb.+"]
 '''
-CITATION_LINES = ['version: "1.0.0"', 'date-released: 2026-12-27', 'license: MIT', '  - family-names: Kim',
+CITATION_LINES = ['version: "1.1.0"', 'date-released: 2026-12-28', 'license: MIT', '  - family-names: Kim',
                   '    given-names: Kangsu', '    affiliation: "K\u039bRMA Research"',
                   '    orcid: "https://orcid.org/0009-0003-3133-8151"', '    email: KARMA082@proton.me']
 # strings that each document must contain
 DOC_PINS = {
-    'README.md': ['85,106', '1,791', '11', '52', '2,719', '45', 'Kangsu Kim', 'KARMA082@proton.me', '0009-0003-3133-8151', 'Large language models (Claude Opus, Gemini, and GPT/Codex) were used in proof search, exact-integer verification, Lean 4 formalization, and drafting. I directed the research, set the verification standards, reviewed all results, and take full responsibility for the content.', 'H(8,11)', '25508474', '113'],
-    'MANUSCRIPT.md': ['85,106', '1,791', '11', '52', '2,719', '45', '825', 'Kangsu Kim', 'KARMA082@proton.me', '0009-0003-3133-8151', 'Large language models (Claude Opus, Gemini, and GPT/Codex) were used in proof search, exact-integer verification, Lean 4 formalization, and drafting. I directed the research, set the verification standards, reviewed all results, and take full responsibility for the content.', 'H(8,11)', '25508474', '113'],
-    'MANUSCRIPT.tex': ['85,106', '1,791', '11', '52', '2,719', '45', '825', 'Kangsu Kim', 'KARMA082@proton.me', '0009-0003-3133-8151', 'Large language models (Claude Opus, Gemini, and GPT/Codex) were used in proof search, exact-integer verification, Lean 4 formalization, and drafting. I directed the research, set the verification standards, reviewed all results, and take full responsibility for the content.', 'H(8,11)', '25508474', '113'],
-    'SUMMARY_KO.md': ['85,106', '1,791', '52', '2,719', 'Kangsu Kim', 'KARMA082@proton.me', '0009-0003-3133-8151'],
+    'README.md': ['85,118', '1,791', '11', '52', '2,719', '47', '25674826', 'Kangsu Kim', 'KARMA082@proton.me', '0009-0003-3133-8151', 'Large language models (Claude Opus, Gemini, and GPT/Codex) were used in proof search, exact-integer verification, Lean 4 formalization, and drafting. I directed the research, set the verification standards, reviewed all results, and take full responsibility for the content.', 'H(8,11)', '25508474', '113'],
+    'MANUSCRIPT.md': ['85,118', '1,791', '11', '52', '2,719', '47', '25674826', '825', 'Kangsu Kim', 'KARMA082@proton.me', '0009-0003-3133-8151', 'Large language models (Claude Opus, Gemini, and GPT/Codex) were used in proof search, exact-integer verification, Lean 4 formalization, and drafting. I directed the research, set the verification standards, reviewed all results, and take full responsibility for the content.', 'H(8,11)', '25508474', '113'],
+    'MANUSCRIPT.tex': ['85,118', '1,791', '11', '52', '2,719', '47', '25674826', '825', 'Kangsu Kim', 'KARMA082@proton.me', '0009-0003-3133-8151', 'Large language models (Claude Opus, Gemini, and GPT/Codex) were used in proof search, exact-integer verification, Lean 4 formalization, and drafting. I directed the research, set the verification standards, reviewed all results, and take full responsibility for the content.', 'H(8,11)', '25508474', '113'],
+    'SUMMARY_KO.md': ['85,118', '1,791', '52', '2,719', 'Kangsu Kim', 'KARMA082@proton.me', '0009-0003-3133-8151'],
     'CITATION.cff': ['given-names: Kangsu', 'KARMA082@proton.me', '0009-0003-3133-8151'],
 }
 # (document, old, new, expected complaint) for --force-fail
@@ -114,7 +122,7 @@ DOC_PLANTS = [
 ]
 DEFINITIONS = 'src/DisjointGolomb/Definitions.lean'
 TARGET = 'src/DisjointGolomb/GeneralTheorems.lean'
-CHECKER_PLANTS = [('mark', 'A'), ('missing-ruler', 'A'), ('outside', 'A'), ('repeated-ruler', 'A'), ('transcription', 'A'), ('partition', 'B'), ('seed', 'B'), ('value', 'C'), ('record', 'D'), ('counts', 'D'), ('weights', 'E'), ('small', 'F'), ('rulers', 'G')]
+CHECKER_PLANTS = [('mark', 'A'), ('missing-ruler', 'A'), ('outside', 'A'), ('repeated-ruler', 'A'), ('transcription', 'A'), ('partition', 'B'), ('seed', 'B'), ('value', 'C'), ('record', 'D'), ('counts', 'D'), ('weights', 'E'), ('new-record', 'H'), ('new-weight', 'H'), ('small', 'F'), ('rulers', 'G')]
 SEARCH = ('rulers', 'answer', 'budget')
 WEAKEN = ('src/DisjointGolomb/Main.lean', 'theorem H_8_11_le_93 {N : Nat} (h : IsH 8 11 N) : N \u2264 93 :=', 'theorem H_8_11_le_93 {N : Nat} (h : IsH 8 11 N) : N \u2264 94 := Nat.le_succ_of_le <|', 'H_8_11_le_93')
 IGNORED_TOP = {'.lake', 'lake-manifest.json', '.git'}
@@ -146,7 +154,7 @@ NOT_ASCII = re.compile('[^\n\x20-\x7e]')
 BINARY = {'MANUSCRIPT.pdf'}
 ASCII_ONLY = {'verify.py', 'lakefile.toml', 'lean-toolchain', '.gitattributes', 'SHA256SUMS.txt', 'LICENSE'}
 # SUMMARY_KO.md may also contain Hangul (syllables, jamo, compatibility jamo)
-KOREAN = {'SUMMARY_KO.md'}
+KOREAN = {'SUMMARY_KO.md', 'records/README_KO.md'}
 DISALLOWED_KO = re.compile('[^\n\x20-\x7e\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3' + ''.join('\\U%08x-\\U%08x' % r for r in ALLOWED) + ']')
 FILE_NAME = re.compile(r'^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$')
 DIAGNOSTIC = re.compile(r'(?im)(?:^|:\d+:\d+:\s*)(warning|error):')
@@ -181,7 +189,7 @@ def run(cmd, cwd=ROOT, limit=3600, out=None, extra=None):
     env['LEAN_ABORT_ON_PANIC'] = '1'
     env['PYTHONDONTWRITEBYTECODE'] = '1'
     env.update(extra or {})
-    flags = getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0) if cmd[0] == sys.executable else 0
+    flags = getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0)
     try:
         if out is not None:
             with open(out, 'wb') as sink:
@@ -246,6 +254,7 @@ def check_hashes(files):
     for line in text_of(files['SHA256SUMS.txt']).splitlines():
         m = re.match(r'^([0-9a-f]{64})  (\S+)$', line)
         need(m is not None, 'SHA256SUMS.txt: bad line %r' % line[:80])
+        need(m.group(2) not in pins, 'duplicate checksum entry')
         pins[m.group(2)] = m.group(1)
     listed = set(pins)
     present = set(files) - {'SHA256SUMS.txt'}
@@ -289,7 +298,7 @@ def check_clean(files):
             code = ord(m.group())
             kind = 'control character' if code < 0x20 or 0x7f <= code < 0xa0 else 'character outside the allowed blocks'
             raise Fail('%s:%d: %s U+%04X' % (f, text.count('\n', 0, m.start()) + 1, kind, code))
-        if f in ASCII_ONLY or f.endswith(('.json', '.py', '.c', '.h', '.txt')) and f != 'STATEMENTS.txt':
+        if f in ASCII_ONLY or f.endswith(('.json', '.py', '.c', '.h', '.cpp', '.log', '.txt')) and f != 'STATEMENTS.txt':
             m = NOT_ASCII.search(text)
             need(m is None, '%s: non-ASCII character in an ASCII-only file (U+%04X)' % (f, ord(m.group()) if m else 0))
             ascii_only += 1
@@ -417,6 +426,8 @@ def check_python(files):
 
 def checker(plant=None):
     cmd = [sys.executable, '-I', '-B', '-X', 'utf8', os.path.join('check', 'integer_check.py')]
+    if RECORDS_ONLY:
+        cmd += ['--records-only']
     if plant:
         cmd += ['--plant', plant]
     code, out, err = run(cmd, limit=3600)
@@ -424,13 +435,14 @@ def checker(plant=None):
 
 
 def check_checker():
+    expected = RECORD_CHECKS if RECORDS_ONLY else CHECKER_CHECKS
     code, out, err = checker()
     need(code == 0 and 'BAD=0' in out and 'FloatOps=0' in out and 'EXIT=0' in out,
          'integer checker failed: ' + short(err or out[-600:]))
     m = re.search(r'^CHECKS=(\d+)$', out, re.M)
-    need(m is not None and int(m.group(1)) == CHECKER_CHECKS, 'integer checker: CHECKS differs from %d' % CHECKER_CHECKS)
+    need(m is not None and int(m.group(1)) == expected, 'integer checker: CHECKS differs from %d' % expected)
     return 'check/integer_check.py: %d rows, CHECKS=%d, BAD=0, FloatOps=0, EXIT=0' % (
-        len(re.findall(r'^[A-J] ', out, re.M)), CHECKER_CHECKS)
+        len(re.findall(r'^[A-J] ', out, re.M)), expected)
 
 
 def has(text, word):
@@ -455,6 +467,22 @@ def check_docs(files):
         flat = ' '.join(text.replace('{,}', ',').replace('\\,', ' ').replace('$', '').split())
         missing = [w for w in wanted if not has(flat, w)]
         need(not missing, '%s lacks: %s' % (name, ', '.join(missing)))
+    source = '\n'.join(strip(text_of(blob)) for name, blob in files.items()
+                       if name.startswith('src/') and name.endswith('.lean'))
+    declared = re.findall(r'(?m)^\s*theorem\s+(\w+)', source)
+    need(len(PUBLIC) == len(set(PUBLIC)) == 47 and all(declared.count(n) == 1 for n in PUBLIC),
+         'public theorem missing or duplicated in Lean sources')
+    for i, bound in [(9, 135), (10, 138), (11, 148)]:
+        decl = 'has_%d_13_%d' % (i, bound)
+        goal = 'HasDGR %d 13 %d' % (i, bound)
+        need('theorem %s : %s :=' % (decl, goal) in source and
+             'theorem DisjointGolomb.%s : DisjointGolomb.%s\n' % (decl, goal) in text_of(files['STATEMENTS.txt']),
+             'wrong witness statement for ' + decl)
+    for name in DOC_PINS:
+        flat = ' '.join(text_of(files[name]).split())
+        wanted = {'README.md': '132..135', 'MANUSCRIPT.tex': r'132\le H(9,13)\le 135',
+                  'CITATION.cff': '132 <= H(9,13) <= 135'}.get(name, '132 \u2264 H(9,13) \u2264 135')
+        need(wanted in flat, '%s: incorrect H(9,13) range' % name)
     readme = text_of(files['README.md'])
     order = re.findall(r'^theorem %s\.(\S+) :' % PKG, text_of(files['STATEMENTS.txt']), re.M)
     for where, got in (('README.md table', table_names(readme, '## Theorems')), ('STATEMENTS.txt', order)):
@@ -774,6 +802,10 @@ def normal(tmp, full_search=False):
     board.step('checker', check_checker)
     board.step('docs', check_docs, files)
     board.step('tex', check_tex, files)
+    if RECORDS_ONLY:
+        say('BAD=%d' % board.bad)
+        say('EXIT=%d' % int(bool(board.bad)))
+        return int(bool(board.bad))
     if SEARCH and compiler():
         board.step('search', check_search, ['--all'] if full_search else [])
     elif SEARCH:
@@ -880,11 +912,11 @@ def force_fail(tmp):
     board.step('checker', check_checker)
     board.step('docs', check_docs, files)
     board.step('tex', check_tex, files)
-    if SEARCH and compiler():
+    if not RECORDS_ONLY and SEARCH and compiler():
         board.step('search', check_search, ['--small'])
     board.step('diagnostics', check_diagnostics, 'Built %s.error_test\nBuilt pkg/error-test/warning.lean (1s)\n'
                'Build completed successfully.\n' % PKG, 'control')
-    if board.step('toolchain', check_toolchain) and board.step('build', check_build):
+    if not RECORDS_ONLY and board.step('toolchain', check_toolchain) and board.step('build', check_build):
         board.step('statements', check_statements)
         board.step('scan', check_scan, tmp)
     if board.bad:
@@ -935,6 +967,8 @@ def force_fail(tmp):
         need(old in text, 'plant site missing in %s: %s' % (name, old))
         plant('docs: %s, %s -> %s' % (name, old, new), why, check_docs,
               dict(files, **{name: text.replace(old, new).encode('utf-8')}))
+    plant('docs: witness bound changed', 'wrong witness statement', check_docs,
+          dict(files, **{'STATEMENTS.txt': files['STATEMENTS.txt'].replace(b'HasDGR 9 13 135', b'HasDGR 9 13 134')}))
     rows = text_of(files['README.md']).split('\n')
     i = rows.index(next(r for r in rows if r.startswith('| `%s` |' % PUBLIC[0])))
     plant('docs: two rows of the README.md table swapped', 'order in README.md table differs', check_docs,
@@ -945,7 +979,11 @@ def force_fail(tmp):
     plant('build: Lean warning line in lake output', 'printed a diagnostic', check_diagnostics,
           'Built %s.Main\nwarning: ././src/%s/Main.lean:3:0: unused variable\n' % (PKG, PKG), 'test')
     for name, row in CHECKER_PLANTS:
+        if RECORDS_ONLY and row in ('F', 'G'):
+            continue
         plant('checker: planted fault %s' % name, 'integer checker rejects: row %s' % row, checker_plant, name, row)
+    if RECORDS_ONLY:
+        return plant_summary(tally)
     if SEARCH and compiler():
         for name in SEARCH:
             plant('search: planted fault %s' % name, 'search rejects', check_search, ['--small'], name)
@@ -1003,6 +1041,10 @@ def force_fail(tmp):
     write(os.path.join(copy, 'src', PKG, 'PlantedImplicit.lean'), PLANTED_IMPLICIT.replace('@PKG@', PKG))
     plant('build: auto-bound implicit (autoImplicit=false)', 'autoImplicit` option is set to `false', build, copy,
           [PKG + '.PlantedImplicit'])
+    return plant_summary(tally)
+
+
+def plant_summary(tally):
     total = tally['caught'] + tally['missed']
     code = 1 if tally['missed'] == 0 else 3
     say('PLANTS=%d CAUGHT=%d MISSED=%d' % (total, tally['caught'], tally['missed']))
@@ -1012,6 +1054,14 @@ def force_fail(tmp):
 
 
 def main(argv):
+    global RECORDS_ONLY
+    RECORDS_ONLY = '--records-only' in argv
+    if RECORDS_ONLY:
+        argv = list(argv)
+        argv.remove('--records-only')
+        if '--search' in argv:
+            return 2
+        say('RECORDS ONLY: no search, Lean build or kernel replay')
     if argv not in ([], ['--force-fail'], ['--search'] if SEARCH else []):
         say(__doc__)
         return 2

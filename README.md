@@ -1,6 +1,6 @@
-# disjoint-golomb-h8-11-exact-lean4 (v1)
+# disjoint-golomb-h8-11-exact-lean4 (v1.1)
 
-**Disjoint Golomb rulers. Lean 4 proofs of the upper bounds and exhaustive searches for the lower bounds**
+**Version 1.1.0 · Disjoint Golomb rulers. Lean 4 proofs of the upper bounds and exhaustive searches for the lower bounds**
 
 Nine disjoint Golomb rulers with 12 marks need `{1,…,113}`, and eight with 11 marks need `{1,…,93}`.
 Kløve defined `H(I,J)` as the least `N` such that `{1,…,N}` contains `I` pairwise disjoint Golomb
@@ -14,16 +14,16 @@ Corollary 2 lies between 109 and 115" as open problem 3. This package determines
 - `H(5,14) = 136`, `H(6,14) = 141`, `H(7,14) = 144`, `H(8,14) = 148`, `H(9,14) = 152`,
 - `H(2,15) = 153`, `H(3,15) = 157`, `H(4,15) = 159`, `H(5,15) = 163`, `H(6,15) = 165`, `H(7,15) = 169`,
 
-and narrows `H(9,13)` to `131..135` and `H(10,13)` to `135..138`. Every upper bound is an explicit family
+and gives `132 ≤ H(9,13) ≤ 135` and `135 ≤ H(10,13) ≤ 138`. Every upper bound is an explicit family
 checked by the Lean kernel. The values for `J ≤ 8`, known from Kløve and Shearer, and the regular tails
 `H(I,J) = I·J` for `J = 9, …, 13` are proved in Lean without hypotheses.
-The lower bounds above `I·J` for `J ≥ 9` come from two exhaustive C programs with separate
-enumerations and searches. The Lean theorem
-`H_8_11_eq_93` and the theorems ending in `_of_excluded` take these exclusions as explicit
+The lower bounds above `I·J` for `J ≥ 9` use exhaustive search. The 63 original exclusions use two C programs.
+For `(9,13,131)` the programs are `search_matrix.c` and `dgr5.cpp`. The Lean theorem
+`H_8_11_eq_93` and the theorems ending in `_of_excluded` take the relevant original exclusions as explicit
 hypotheses (`¬ HasDGR I J (N−1)`).
 
 **Author:** Kangsu Kim (KΛRMA Research), ORCID [0009-0003-3133-8151](https://orcid.org/0009-0003-3133-8151),
-KARMA082@proton.me. 2026-12-27. **License:** MIT (see `LICENSE`).
+KARMA082@proton.me. 2026-12-28. **License:** MIT (see `LICENSE`).
 
 **AI-assisted research disclosure:** Large language models (Claude Opus, Gemini, and GPT/Codex) were used in proof search, exact-integer verification, Lean 4 formalization, and drafting. I directed the research, set the verification standards, reviewed all results, and take full responsibility for the content.
 
@@ -50,7 +50,7 @@ The eight disjoint 11-mark Golomb rulers in `{1,…,93}` (unused: 37, 45, 46, 51
 | 10 | 56 | 59 | 61 | 64 | 67 | 70 | 74 | 80 | 90 | `10I` for `I ≥ 8` |
 | 11 | 73 | 75 | 77 | 80 | 82 | 85 | 88 | **93** | 99 | `11I` for `I ≥ 9` |
 | 12 | 86 | 89 | 92 | 96 | 98 | 101 | 105 | **108** | **113** | `12I` for `I ≥ 10` |
-| 13 | 107 | 108 | 113 | 115 | 118 | 121 | 124 | **128** | 131..135 | `I = 10`: 135..138; `I = 11`: 143..148; `13I` for `I ≥ 12` |
+| 13 | 107 | 108 | 113 | 115 | 118 | 121 | 124 | **128** | 132..135 | `I = 10`: 135..138; `I = 11`: 143..148; `13I` for `I ≥ 12` |
 | 14 | 128 | 130 | 132 | 133 | **136** | **141** | **144** | **148** | **152** | `I = 10`: at least 153 |
 | 15 | 152 | **153** | **157** | **159** | **163** | **165** | **169** | at least 171 | | |
 
@@ -71,7 +71,7 @@ The family for `H(11,13) ≤ 148` is the one printed in Table IV of Xiu, Fan and
 ## Theorems
 
 All statements are about the definitions of `src/DisjointGolomb/Definitions.lean`. `STATEMENTS.txt` holds
-the exact text of the theorems and of the 11 definitions they use, as printed by Lean.
+the exact text of the 47 selected theorems and of the 11 definitions they use, as printed by Lean.
 
 | Theorem | Statement |
 |---|---|
@@ -103,7 +103,9 @@ the exact text of the theorems and of the 11 definitions they use, as printed by
 | `H_6_13_of_excluded` | if `¬ HasDGR 6 13 120`, then `H(6,13) = 121` |
 | `H_7_13_of_excluded` | if `¬ HasDGR 7 13 123`, then `H(7,13) = 124` |
 | `H_8_13_of_excluded` | if `¬ HasDGR 8 13 127`, then `H(8,13) = 128` |
+| `has_9_13_135` | `HasDGR 9 13 135`, so `H(9,13) ≤ 135` |
 | `has_10_13_138` | `HasDGR 10 13 138`, so `H(10,13) ≤ 138` |
+| `has_11_13_148` | `HasDGR 11 13 148`, so `H(11,13) ≤ 148` |
 | `H_1_14_of_excluded` | if `¬ HasDGR 1 14 127`, then `H(1,14) = 128` |
 | `H_2_14_of_excluded` | if `¬ HasDGR 2 14 129`, then `H(2,14) = 130` |
 | `H_3_14_of_excluded` | if `¬ HasDGR 3 14 131`, then `H(3,14) = 132` |
@@ -165,8 +167,34 @@ Both programs use lower bounds for the lengths `G(r)` of optimal rulers with `r 
 These bounds follow by induction from `G(1) = 0` and `G(2) = 1`. The enumeration for `J` marks
 reads only entries with `r < J`. The answer `NONE` for the cell `(1,J,G(J))` shows that no
 ruler with `J` marks is shorter than the entry for `J`. We check these cells for `J = 3, …, 15`
-in increasing order. Both programs report `NONE` on 63 exclusions and `FOUND` on 9 controls.
+in increasing order. Both programs report `NONE` on the 63 original exclusions and `FOUND` on 9 controls.
 `data/exclusions.txt` records the ruler and node counts for the exclusions.
+
+### Separate exclusion at N = 131
+
+The cell `(9,13,131)` was excluded by `search_matrix.c` and by a separately written program, `dgr5.cpp`.
+The latter derives the shorter ruler lengths, chooses its own weights and updates the budget at each node.
+Both enumerate 5,966,304 rulers and report `NONE`. The node counts differ because the searches use different pruning rules.
+The two records in `records/` supersede the exclusion at `N = 130` for this bound.
+The C++ code uses `float` and `double` for weight selection and `double` for timing.
+After rounding, all exclusion decisions use integers. The matrix search reads symmetric integer weights from `records/w131.txt`.
+
+The C++ weight routine also supplied the matrix weights.
+The lower bound 132 rests on these two searches, and the Lean theorem `has_9_13_135` gives the upper bound 135.
+
+For a separate replay from the package root on a system with GNU C11, C++20 and POSIX threads, use
+
+```sh
+gcc -O3 -march=native -std=gnu11 -DMASK_WORDS=3 -o ../search_matrix search/search_matrix.c -lpthread
+../search_matrix records/w131.txt 10 13 9 131
+g++ -O3 -march=native -std=c++20 -static -o ../dgr5 search/dgr5.cpp
+../dgr5 9 mirror 9 13 131
+```
+
+The commands above repeat the two searches at `N = 131`.
+The commands place both executables in the parent directory to keep the package file list unchanged.
+The archived C++ run used g++ 16.2.0. Its source retains the historical name `dgr3` in a comment.
+A replay may choose different integer weights. Compare the ruler count and verdict.
 
 ## Relation to other work
 
@@ -178,7 +206,17 @@ that give the six values credited to them above. Recent Lean formalizations of t
 problem (Zenodo 25664123 and several GitHub repositories) concern conjectures of Xiu, Fan and Liang,
 not the cells determined here.
 
+Sidon–Ramsey numbers concern partitions of the entire interval into Sidon sets of unrestricted sizes.
+Zachary Frazier (Zenodo 25674826) reports `SR(9) = 103`, `SR(10) = 122` and `SR(11) = 146`.
+The upper bound for `SR(9)` has a certificate accepted by an independent checker, and those for `SR(10)` and `SR(11)` come from exhaustive searches.
+These results do not determine the fixed-size packings studied here.
+
 ## How to verify
+
+For an offline package check with Python alone, use `python3 verify.py --records-only`.
+Add `--force-fail` for the corresponding fault tests. This mode checks hashes, source structure,
+the public lists, families, partitions, bounds, weights and records (84,980 integer checks).
+It skips all searches, Lean builds and kernel replays.
 
 Requirements: [elan](https://github.com/leanprover/elan) (it installs Lean 4.37.1 from
 `lean-toolchain`), Python 3.8 or later, a C11 compiler with POSIX threads for the search, and at
@@ -187,11 +225,11 @@ least 16 GB of free memory (for `leanchecker` and `nanoda`). No Mathlib and no n
 ```
 python3 verify.py                    # Lean, integer checks, search cells with J <= 12 (time varies)
 python3 verify.py --search           # the same with every cell of data/weights.txt (several hours)
-python3 search/run_search.py --all   # only the search, every cell with both programs
+python3 search/run_search.py --all   # only the search, both C programs on data/weights.txt
 python3 verify.py --force-fail       # plants faults one at a time; must end with EXIT=1
 ```
 
-With `--all`, `search/run_search.py` runs both programs on every cell, compares the
+With `--all`, `search/run_search.py` runs both C programs on every cell of `data/weights.txt`, compares the
 exclusions with the records and checks the control families. The default run covers `J ≤ 12`
 except for `(9,12,112)` in both programs and `(8,11,92)` in `search_lists.c`.
 
@@ -199,8 +237,8 @@ except for `(9,12,112)` in both programs and `(8,11,92)` in `search_lists.c`.
 `#print axioms` on every declaration (1,791 in all, none depends on an axiom), traces every
 declaration directly, compares the printed statements with `STATEMENTS.txt`, exports the library and
 checks it with `leanchecker` and `nanoda` (`permitted_axioms []`, 2,719 declarations) when they
-are installed, runs the independent integer checker `check/integer_check.py` (85,106 checks,
-`FloatOps=0`), and compiles and runs the two search programs. It prints `EXIT=0` on success.
+are installed, runs the independent integer checker `check/integer_check.py` (85,118 checks,
+`FloatOps=0`), and compiles and runs the two C programs. It prints `EXIT=0` on success.
 `leanchecker` ships with Lean; `nanoda` is at https://github.com/ammkrn/nanoda_lib (set
 `NANODA=/path/to/nanoda_bin`).
 
@@ -209,15 +247,16 @@ are installed, runs the independent integer checker `check/integer_check.py` (85
 | Path | Content |
 |---|---|
 | `src/DisjointGolomb/` | Lean sources (52 modules, core only) |
-| `STATEMENTS.txt` | printed statements of the 45 theorems and the definitions they use |
-| `search/` | the two C programs, `common.h`, and `run_search.py` (compile, run, compare) |
+| `STATEMENTS.txt` | printed statements of the 47 theorems and the definitions they use |
+| `search/` | the two C programs, the separate C++ source, `common.h`, and `run_search.py` (compile, run, compare) |
+| `records/` | `pk131.log`, `M913_N131.log`, `w131.txt` and a Korean guide |
 | `data/weights.txt` | the cells and their point weights (input of the C programs) |
-| `data/exclusions.txt` | results of both programs for every cell: ruler counts and search nodes |
+| `data/exclusions.txt` | results of both C programs for the 63 original exclusions: ruler counts and search nodes |
 | `data/families.json`, `data/values.json` | the families of the Lean sources, the table of values |
 | `check/integer_check.py` | independent integer checker (Python integers only) |
 | `tools/` | Lean scripts used by `verify.py` (axiom scan, statements) |
 | `MANUSCRIPT.md`, `MANUSCRIPT.tex` | the manuscript |
-| `MANUSCRIPT.pdf` | the manuscript compiled from `MANUSCRIPT.tex` (Tectonic 0.17.0) |
+| `MANUSCRIPT.pdf` | the manuscript compiled from `MANUSCRIPT.tex` (pdfLaTeX) |
 | `SUMMARY_KO.md` | summary in Korean |
 | `verify.py`, `SHA256SUMS.txt` | verification script, checksums |
 
@@ -230,6 +269,9 @@ are installed, runs the independent integer checker `check/integer_check.py` (85
   Fourier-Reihen, Math. Ann. 106 (1932) 536–539.
 - P. Erdős, P. Turán, On a problem of Sidon in additive number theory, and on some related problems,
   J. London Math. Soc. 16 (1941) 212–215.
+- Z. Frazier, The Sidon–Ramsey numbers SR(9), SR(10) and SR(11) (2026).
+  [Certificates and run logs](https://doi.org/10.5281/zenodo.25674826).
+  [Code and verification details](https://github.com/zfrzr/certified-combinatorics/tree/main/projects/sidon-ramsey).
 - T. Kløve, Bounds and constructions of disjoint sets of distinct difference sets, IEEE Trans. Inform.
   Theory 36 (1990) 184–190. doi:10.1109/18.50389.
 - J. B. Shearer, Some new disjoint Golomb rulers, IEEE Trans. Inform. Theory 44 (1998) 3151–3153. doi:10.1109/18.737546.

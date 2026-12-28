@@ -77,7 +77,7 @@ def DisjointGolomb.Sidon : List Nat → Prop :=
                   Eq (instHAdd.hAdd a b) (instHAdd.hAdd c d) →
                     Or (And (Eq a c) (Eq b d)) (And (Eq a d) (Eq b c))
 
-== theorems 45 ==
+== theorems 47 ==
 theorem DisjointGolomb.family_8_11_93 : DisjointGolomb.HasDGR 8 11 93
 
 theorem DisjointGolomb.H_8_11_eq_93 : Not (DisjointGolomb.HasDGR 8 11 92) → DisjointGolomb.IsH 8 11 93
@@ -218,7 +218,11 @@ theorem DisjointGolomb.H_7_13_of_excluded : Not (DisjointGolomb.HasDGR 7 13 123)
 
 theorem DisjointGolomb.H_8_13_of_excluded : Not (DisjointGolomb.HasDGR 8 13 127) → DisjointGolomb.IsH 8 13 128
 
+theorem DisjointGolomb.has_9_13_135 : DisjointGolomb.HasDGR 9 13 135
+
 theorem DisjointGolomb.has_10_13_138 : DisjointGolomb.HasDGR 10 13 138
+
+theorem DisjointGolomb.has_11_13_148 : DisjointGolomb.HasDGR 11 13 148
 
 theorem DisjointGolomb.H_1_14_of_excluded : Not (DisjointGolomb.HasDGR 1 14 127) → DisjointGolomb.IsH 1 14 128
 
@@ -252,4 +256,4 @@ theorem DisjointGolomb.H_6_15_of_excluded : Not (DisjointGolomb.HasDGR 6 15 164)
 
 theorem DisjointGolomb.H_7_15_of_excluded : Not (DisjointGolomb.HasDGR 7 15 168) → DisjointGolomb.IsH 7 15 169
 
-STATEMENTS definitions=11 def=10 inductive=1 theorems=45 modules=1 other=0
+STATEMENTS definitions=11 def=10 inductive=1 theorems=47 modules=1 other=0

@@ -4,10 +4,11 @@
   python search/run_search.py            J <= 12 with both programs, except (8,11,92) and (9,12,112), which
                                          search_lists.c takes long for; search_matrix.c also does (8,11,92)
   python search/run_search.py --small    J = 9 and 10 only (seconds)
-  python search/run_search.py --all      every cell with both programs
+  python search/run_search.py --all      every cell of data/weights.txt with both C programs
   options: --threads T   --plant NAME (one planted fault; must end with BAD > 0)
 
-For an excluded cell the program must answer NONE, and the number of rulers and the numbers of search nodes must be
+The separate (9,13,131) replay uses search_matrix.c and dgr5.cpp as described in README.md.
+This driver handles only data/weights.txt. For an excluded cell the program must answer NONE, and the number of rulers and the numbers of search nodes must be
 those recorded in data/exclusions.txt.  Cells of data/weights.txt without a record are controls: there a family
 exists, the program must find one, and the family is checked against the definition.  EXIT=0 iff BAD=0.
 """

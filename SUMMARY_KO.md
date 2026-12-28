@@ -1,6 +1,6 @@
 # 요약: 서로소 골롬 자 H(8,11) = 93 과 이웃 칸의 정확값
 
-Kangsu Kim (KΛRMA Research) · ORCID 0009-0003-3133-8151 · KARMA082@proton.me · 2026-12-27
+Kangsu Kim (KΛRMA Research) · ORCID 0009-0003-3133-8151 · KARMA082@proton.me · 2026-12-28
 
 `H(I,J)` 는 `{1,…,N}` 안에 서로 겹치지 않는 `J` 점 골롬 자 `I` 개가 들어가는 가장 작은 `N` 입니다
 (Kløve, 1990). Xiu–Fan–Liang(arXiv:1405.4535)의 표 II는 `(8,11)`, `(8,12)`, `(9,12)`, `(8,13)`, `(9,13)`,
@@ -12,7 +12,7 @@ Kangsu Kim (KΛRMA Research) · ORCID 0009-0003-3133-8151 · KARMA082@proton.me 
 - `H(8,11) = 93`, `H(8,12) = 108`, `H(9,12) = 113`, `H(8,13) = 128`
 - `H(5..9,14) = 136, 141, 144, 148, 152`
 - `H(2..7,15) = 153, 157, 159, 163, 165, 169`
-- `131 ≤ H(9,13) ≤ 135` (상한 135 는 표 II 의 값), `135 ≤ H(10,13) ≤ 138`,
+- `132 ≤ H(9,13) ≤ 135` (135 안에 드는 묶음을 함께 싣는다), `135 ≤ H(10,13) ≤ 138`,
   `H(10,14) ≥ 153`, `H(8,15) ≥ 171`
 
 `H(9,11) = 99`, `H(10,12) = 120`, `H(12,13) = 156`, `H(2,14) = 130`, `H(3,14) = 132`,
@@ -25,20 +25,26 @@ Kangsu Kim (KΛRMA Research) · ORCID 0009-0003-3133-8151 · KARMA082@proton.me 
   136까지 쓰므로 여기서는 135 안에 드는 별도 묶음을 제공합니다. `H(11,13) ≤ 148`에는 표 IV의 묶음을 썼습니다.
 - Kløve와 Shearer가 구한 `J ≤ 8`의 모든 값과 `J = 9..13` 의 정칙 꼬리 `H(I,J) = I·J` 는 Lean 에서 가정 없이 증명했습니다.
 - `J ≥ 9`에서 `I·J`를 넘는 하한(예: `N = 92` 에 자 8개가 들어가지 않음)은 무게 탐색으로 얻었습니다. 열거와 탐색을 따로 구현한
-  두 C 프로그램(`search_matrix.c`, `search_lists.c`)이 63개 배제 칸 모두에서 `NONE` 을 냈고, 자 개수와
+  두 C 프로그램(`search_matrix.c`, `search_lists.c`)이 기존 63개 배제 칸 모두에서 `NONE` 을 냈고, 자 개수와
   탐색 마디 수를 `data/exclusions.txt` 에 남겼습니다. Lean에서 `H_8_11_eq_93`과
   이름이 `_of_excluded`로 끝나는 정리들은 이 배제를 가정(`¬ HasDGR I J (N−1)`)으로 받습니다.
 
+- `(9,13,131)`은 `search_matrix.c`와 `dgr5.cpp`가 각각 5,966,304개를 열거해 `NONE`을 기록했습니다.
+  정확한 값은 132, 133, 134, 135 가운데 하나입니다. `records/README_KO.md`에 기록의 범위와 무게 선택 방식을 설명했습니다.
+
 ## 검증
+
+- `verify.py --records-only`는 새 탐색과 Lean 빌드 없이 정수 검증 84,980건과 문서·해시를 대조합니다.
+  같은 옵션에 `--force-fail`을 붙이면 오류 주입을 확인합니다. 공개 정리 목록은 47개입니다.
 
 - Lean 4.37.1, Mathlib 없음, 모듈 52 개, 선언 1,791 개 모두 공리 0
   (`#print axioms`, 직접 추적, `leanchecker`, `nanoda` 허용 공리 없음 2,719 선언).
-- `check/integer_check.py`: 파이썬 정수 연산만으로 Lean·C 와 따로 다시 계산, 85,106 건 `BAD=0`.
-- `search/run_search.py`: 기본 실행은 `J ≤ 12`에서 무거운 일부 칸을 빼고 확인하며 `--all`은 모든 칸을 확인합니다(`verify.py --search` 는 전체 칸).
+- `check/integer_check.py`: 파이썬 정수 연산만으로 Lean·C 와 따로 다시 계산, 85,118 건 `BAD=0`.
+- `search/run_search.py`: 기본 실행은 `J ≤ 12`에서 무거운 일부 칸을 빼고 확인하며 `--all`은 `data/weights.txt`의 칸만 확인합니다. 131 칸을 다시 돌리는 명령은 README.md에 있습니다.
 - `verify.py`: 정상 실행은 `EXIT=0`, `--force-fail` 은 심어 둔 오류를 하나씩 모두 잡아 `EXIT=1`.
 
 ## 파일
 
 `README.md`(영문 안내), `MANUSCRIPT.md`·`MANUSCRIPT.tex`·`MANUSCRIPT.pdf`(원고), `STATEMENTS.txt`(정리 문장),
-`src/`(Lean 원본), `search/`(C 프로그램), `data/`(무게·배제 기록·자 묶음·값 표), `check/`(정수 검산),
+`src/`(Lean 원본), `search/`(C와 C++ 프로그램), `data/`(무게·배제 기록·자 묶음·값 표), `check/`(정수 검산),
 `verify.py`, `SHA256SUMS.txt`. 연구 과정에서의 인공지능 사용은 `README.md` 와 원고에 적어 두었습니다.

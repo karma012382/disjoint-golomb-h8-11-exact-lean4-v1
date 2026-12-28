@@ -1,6 +1,6 @@
 # Disjoint Golomb rulers: H(8,11) = 93 and neighbouring exact values
 
-Kangsu Kim (KΛRMA Research) · ORCID 0009-0003-3133-8151 · KARMA082@proton.me · 2026-12-27
+Kangsu Kim (KΛRMA Research) · ORCID 0009-0003-3133-8151 · KARMA082@proton.me · Version 1.1 · 2026-12-28
 
 ## Abstract
 
@@ -9,12 +9,12 @@ marks. Table II of Xiu, Fan and Liang (arXiv:1405.4535) gives only upper bounds 
 `(8,11)`, `(8,12)`, `(9,12)`, `(8,13)`, `(9,13)`, `(10,13)`, and Shmalo (doi:10.5281/zenodo.25183403)
 lists the determination of `H(9,12)`, known to lie between 109 and 115, as an open problem. We prove
 `H(8,11) = 93`, `H(8,12) = 108`, `H(9,12) = 113`, `H(8,13) = 128`, the values `H(I,14)` for
-`5 ≤ I ≤ 9` and `H(I,15)` for `2 ≤ I ≤ 7`, and `131 ≤ H(9,13) ≤ 135`, `135 ≤ H(10,13) ≤ 138`. Every
+`5 ≤ I ≤ 9` and `H(I,15)` for `2 ≤ I ≤ 7`, and `132 ≤ H(9,13) ≤ 135`, `135 ≤ H(10,13) ≤ 138`. Every
 upper bound is an explicit family checked in Lean 4 (v4.37.1, without Mathlib and without axioms,
 1,791 declarations). The values for `J ≤ 8`, known from Kløve and Shearer, and the regular tails
 `H(I,J) = I·J` for `J = 9, …, 13` are proved in Lean without hypotheses.
-The lower bounds above `I·J` for `J ≥ 9` come from two exhaustive C programs with separate
-enumerations and searches. Where used in Lean, these exclusions are explicit hypotheses.
+The lower bounds above `I·J` for `J ≥ 9` use exhaustive search. The 63 original exclusions use two C programs.
+For `(9,13,131)` the programs are `search_matrix.c` and `dgr5.cpp`. Where used in Lean, these exclusions are explicit hypotheses.
 
 ## 1. Introduction
 
@@ -35,7 +35,7 @@ that give `H(2,14) = 130`, `H(3,14) = 132` and `H(4,14) = 133`.
 
 **Theorem 1.** `H(8,11) = 93`, `H(8,12) = 108`, `H(9,12) = 113`, `H(8,13) = 128`;
 `H(5,14), …, H(9,14) = 136, 141, 144, 148, 152`; `H(2,15), …, H(7,15) = 153, 157, 159, 163, 165, 169`;
-`131 ≤ H(9,13) ≤ 135`, `135 ≤ H(10,13) ≤ 138`, `H(10,14) ≥ 153` and `H(8,15) ≥ 171`.
+`132 ≤ H(9,13) ≤ 135`, `135 ≤ H(10,13) ≤ 138`, `H(10,14) ≥ 153` and `H(8,15) ≥ 171`.
 
 The upper bound 135 for `H(9,13)` is stated in [XFL, Table II], but the family printed
 for it in their Table IV has largest mark 136. An explicit family in `{1,…,135}` is given here.
@@ -70,7 +70,7 @@ The values for `9 ≤ J ≤ 15`:
 | 10 | 56 | 59 | 61 | 64 | 67 | 70 | 74 | 80 | 90 | `10I` for `I ≥ 8` |
 | 11 | 73 | 75 | 77 | 80 | 82 | 85 | 88 | **93** | 99 | `11I` for `I ≥ 9` |
 | 12 | 86 | 89 | 92 | 96 | 98 | 101 | 105 | **108** | **113** | `12I` for `I ≥ 10` |
-| 13 | 107 | 108 | 113 | 115 | 118 | 121 | 124 | **128** | 131..135 | `I = 10`: 135..138; `I = 11`: 143..148; `13I` for `I ≥ 12` |
+| 13 | 107 | 108 | 113 | 115 | 118 | 121 | 124 | **128** | 132..135 | `I = 10`: 135..138; `I = 11`: 143..148; `13I` for `I ≥ 12` |
 | 14 | 128 | 130 | 132 | 133 | **136** | **141** | **144** | **148** | **152** | `I = 10`: at least 153 |
 | 15 | 152 | **153** | **157** | **159** | **163** | **165** | **169** | at least 171 | | |
 
@@ -93,8 +93,8 @@ For `J ≤ 8` (Lean theorems `column_1` … `column_8`): `H(I,1) = I`, `H(I,2) =
   `column_12_of_excluded` (6, 7, 8, 9 hypotheses), `H_I_13_of_excluded` (`I ≤ 8`),
   `H_I_14_of_excluded` (`I ≤ 9`) and `H_I_15_of_excluded` (`I ≤ 7`).
 
-The 45 selected statements, with the 11 definitions they use, are in `STATEMENTS.txt`. The bounds
-`H(9,13) ≥ 131`, `H(10,13) ≥ 135` and `H(8,15) ≥ 171` are the exclusions at 130, 134 and 170;
+The 47 selected statements, with the 11 definitions they use, are in `STATEMENTS.txt`. The bounds
+`H(9,13) ≥ 132`, `H(10,13) ≥ 135` and `H(8,15) ≥ 171` are the exclusions at 131, 134 and 170;
 `H(10,14) ≥ 153` follows from `H(9,14) = 152` and `H(I+1,J) ≥ H(I,J) + 1`.
 Indeed, `N = H(I+1,J)` lies in at most one member of a family attaining `N`.
 Removing that member, or any member if there is none, leaves `I` rulers in `{1,…,N−1}`.
@@ -153,18 +153,25 @@ Both programs use lower bounds for the lengths `G(r)` of optimal rulers with `r 
 These bounds follow by induction from `G(1) = 0` and `G(2) = 1`. The enumeration for `J` marks
 reads only entries with `r < J`. The answer `NONE` for the cell `(1,J,G(J))` shows that no
 ruler with `J` marks is shorter than the entry for `J`. We check these cells for `J = 3, …, 15`
-in increasing order. For each of the 63 excluded cells (50 with `I ≥ 2`, 13
+in increasing order. For each of the 63 original excluded cells (50 with `I ≥ 2`, 13
 single-ruler cells) both programs answer `NONE`, and the numbers of rulers and of search nodes are
 recorded in `data/exclusions.txt`; for 9 control cells at a known value both find a family. The cell
 `(8,11,92)` has 2,328,072 rulers.
 
+**The additional exclusion.** The cell `(9,13,131)` was excluded by `search_matrix.c` and by a separately written program, `dgr5.cpp`.
+The latter derives the shorter ruler lengths, chooses its own weights and updates the budget at each node.
+Both enumerate 5,966,304 rulers and report `NONE`. The node counts differ because the searches use different pruning rules.
+The two records in `records/` supersede the exclusion at `N = 130` for this bound.
+The C++ code uses `float` and `double` for weight selection and `double` for timing.
+After rounding, all exclusion decisions use integers. The matrix search reads symmetric integer weights from `records/w131.txt`.
+
 ## 6. Formal verification
 
-The Lean development has 52 modules, Lean 4.37.1 core only, built serially with
+The 52 modules use only the Lean 4.37.1 core library. The serial build sets
 `autoImplicit=false` and `warningAsError=true`. `verify.py` runs `#print axioms` on all 1,791
 declarations and traces every declaration directly (825 theorems, 0 axioms; compiler
 auxiliaries are counted separately). The export is accepted by `leanchecker` and by `nanoda` with
-`permitted_axioms []` (2,719 declarations). The statements of the 45 theorems and the
+`permitted_axioms []` (2,719 declarations). The statements of the 47 theorems and the
 11 definitions they depend on are printed by Lean and compared with `STATEMENTS.txt`.
 `verify.py --force-fail` plants faults one at a time (among them a weakened statement, a `sorry`, an
 axiom, a changed literal in the export, a planted error in each row of the integer checker and three
@@ -175,9 +182,10 @@ planted faults in the search) and checks that each one is rejected.
 `check/integer_check.py` uses Python integers only and shares no code with the Lean development or the
 C programs. It checks every family of `data/families.json` against the definition and against the Lean
 sources, the seed families of the regular tails, the table `data/values.json` (monotonicity, `I·J`, a
-family for each value and finite upper bound), that the theorems with hypotheses, the table and `data/exclusions.txt` name the
-same cells, the symmetry of the weights, small cells by a search without weights, and the ruler counts
-of some cells (85,106 checks, `BAD=0`). With `--all`, `search/run_search.py` runs both programs on every cell, compares the
+family for each value and finite upper bound), the exclusion hypotheses and the two sets of records.
+It checks weight symmetry, solves small cells without weights and recounts selected rulers.
+The full suite performs 85,118 checks with `BAD=0`. The `--records-only` option performs 84,980 of them without a search.
+With `--all`, `search/run_search.py` runs both C programs on every cell in `data/weights.txt`, compares the
 exclusions with the records and checks the control families. The default run covers `J ≤ 12`
 except for `(9,12,112)` in both programs and `(8,11,92)` in `search_lists.c`.
 
@@ -189,6 +197,11 @@ constructions. Shmalo [Sh] proved `H(9,12) ≥ 109`. Shao, Abdollahzadeh Ahangar
 data behind the six values credited to them in Section 1. Voskresenskii [Vo] and several GitHub
 repositories formalize in Lean the value `H(2,9) = 46` and refutations of conjectures of [XFL]; they do
 not concern the cells of Theorem 1.
+
+Sidon–Ramsey numbers concern partitions of the entire interval into Sidon sets of unrestricted sizes.
+Zachary Frazier [Fr] reports `SR(9) = 103`, `SR(10) = 122` and `SR(11) = 146`.
+The upper bound for `SR(9)` has a certificate accepted by an independent checker, and those for `SR(10)` and `SR(11)` come from exhaustive searches.
+These results do not determine the fixed-size packings studied here.
 
 ## AI-assisted research disclosure
 
@@ -205,6 +218,9 @@ Large language models (Claude Opus, Gemini, and GPT/Codex) were used in proof se
   Cryptogr. 15 (1998) 157–165.
 - [ET] P. Erdős, P. Turán, On a problem of Sidon in additive number theory, and on some related problems,
   J. London Math. Soc. 16 (1941) 212–215.
+- [Fr] Z. Frazier, The Sidon–Ramsey numbers SR(9), SR(10) and SR(11) (2026).
+  [Certificates and run logs](https://doi.org/10.5281/zenodo.25674826).
+  [Code and verification details](https://github.com/zfrzr/certified-combinatorics/tree/main/projects/sidon-ramsey).
 - [Kl] T. Kløve, Bounds and constructions of disjoint sets of distinct difference sets, IEEE Trans.
   Inform. Theory 36 (1990) 184–190. doi:10.1109/18.50389.
 - [SAR] Z. Shao, H. Abdollahzadeh Ahangar, Y. Rao, Data and code for The regularity threshold for

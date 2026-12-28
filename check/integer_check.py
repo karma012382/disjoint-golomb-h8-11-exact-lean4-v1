@@ -14,9 +14,10 @@ Rows
   E  data/weights.txt: one symmetric weight vector for every excluded cell
   F  small cells computed from the definition alone, by a search that uses no weights
   G  the numbers of rulers in data/exclusions.txt, counted again for some cells
-The exclusions for the larger cells are the results of the two C programs in search/; row D checks that both
-have a complete record, and `python verify.py --search` repeats the computation.
+  H  separate search_matrix.c and dgr5.cpp records at N=131, with matrix weights
+Use --records-only to check A-E and H without repeating the searches in F and G.
 """
+import hashlib
 import json
 import os
 import re
@@ -24,8 +25,14 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+PINS_131 = {
+    "search/dgr5.cpp": "b7d41bf2c64c3b3b03d922a0f9ca7328534bd544b1e0bad437f33e433dd4feba",
+    "records/M913_N131.log": "7c466662f5314b9147674414ad9f9a3050af5a69263e8739fac84bb834fce1f9",
+    "records/pk131.log": "818be0b1d964ca61df39247b4219c3de0d548d1d3a6eda0e905a1f37d94e427c",
+    "records/w131.txt": "2259cb9f7b05fc361bc7ca61d4eba6b41835a6564abff15ac35f675bab96351b"
+}
 PLANTS = ('mark', 'missing-ruler', 'outside', 'repeated-ruler', 'transcription', 'partition', 'seed', 'value',
-          'record', 'counts', 'weights', 'small', 'rulers')
+          'record', 'counts', 'weights', 'new-record', 'new-weight', 'small', 'rulers')
 SMALL = [(I, J) for J, top in ((3, 1), (4, 2), (5, 3), (6, 3), (7, 4), (8, 1)) for I in range(1, top + 1)]
 SMALL_EXCLUDED = [(1, 9, 44), (2, 9, 45), (3, 9, 48), (4, 9, 51), (2, 10, 58), (3, 10, 60)]
 COUNTED = [(5, 9, 53), (4, 10, 63)]
@@ -136,6 +143,9 @@ def exists(I, J, N, rulers):
 
 
 def main(argv):
+    records_only = argv[:1] == ['--records-only']
+    if records_only:
+        argv = argv[1:]
     plant = None
     if argv:
         if len(argv) != 2 or argv[0] != '--plant' or argv[1] not in PLANTS:
@@ -193,6 +203,29 @@ def main(argv):
     if plant == 'rulers':
         record[(5, 9, 53)][0] = str(int(record[(5, 9, 53)][0]) + 2)
 
+    cell = (9, 13, 131)
+    pk = text('records', 'pk131.log').splitlines()
+    dg = text('records', 'M913_N131.log').splitlines()
+    row131 = list(map(int, text('records', 'w131.txt').split()))
+    if plant == 'new-record':
+        dg[-1] = dg[-1].replace('NONE', 'FOUND')
+    if plant == 'new-weight':
+        row131[-1] += 1
+    w = row131[3:]
+    tests = [
+        ((9, 13, 132, 135) in bounds and sum(b[:2] == (9, 13) for b in bounds) == 1, 'range'),
+        (len(lines) == len(record) == 63 and (9, 13, 130) in record and cell not in record, 'old records'),
+        (len(weights) == 72 and cell not in weights, 'old weights'),
+        (tuple(row131[:3]) == cell and len(w) == 131 and min(w) >= 0 and w == w[::-1], 'matrix weights'),
+        (len(pk) == 3 and pk[0].startswith('J=13 N=131 all rulers=5966304 ') and pk[2] == 'cells=1 ALL NONE', 'matrix count'),
+        (pk[1] == 'I=9 J=13 N=131 rulers=5966304 first=1900 NONE seconds=467 nodes=1900,1900,1055144,99870636,1536646872,3204721189,658573882,7880876,2055,0', 'matrix result'),
+        (sum(s.startswith('I=9 J=13 N=131 rulers=5966304 ') for s in dg) == 1 and sum(s.startswith('RESULT ') for s in dg) == 1, 'dgr5 count'),
+        (dg[-1] == 'RESULT I=9 J=13 N=131 rulers=5966304 NONE 220s nodes 1911 1911 1079823 102801553 1561104285 3170941992 632520075 7230368 1742', 'dgr5 result')]
+    for path, digest in PINS_131.items():
+        with open(os.path.join(ROOT, *path.split('/')), 'rb') as f:
+            tests.append((hashlib.sha256(f.read()).hexdigest() == digest, path))
+    row('H', 'separate N=131 evidence', len(tests), [why for ok, why in tests if not ok])
+
     lean = lean_text('Bounds')
     listed = lean_families(lean, r'has_\d+_\d+_\d+')
     if plant == 'transcription':
@@ -228,7 +261,7 @@ def main(argv):
         count += 3 * len(cells)
     for I, J, low, high in bounds:
         count += 2
-        reason = low == I * J or (I, J, low - 1) in record or low == value[J].get(I - 1, -1) + 1
+        reason = low == I * J or (I, J, low - 1) == cell or (I, J, low - 1) in record or low == value[J].get(I - 1, -1) + 1
         bad += [] if reason and (high is None or low < high) else ['bounds for (%d,%d)' % (I, J)]
         if high is not None:
             count += 1
@@ -246,6 +279,8 @@ def main(argv):
     bad = ['conditional theorem H(%d,%d)' % k for k in sorted(set(conditional) | set(want)) if conditional.get(k) != want.get(k)]
     needed = [(I, J, N - 1) for (I, J), N in want.items()] + \
         [(I, J, low - 1) for I, J, low, _ in bounds if low not in (I * J, value[J].get(I - 1, -1) + 1)]
+    # The new exclusion supersedes the old one. Still verify its two original C records.
+    needed = [(9, 13, 130) if k == cell else k for k in needed]
     for k in needed:
         r = record.get(k)
         if r is None or len(r) != 6 or r[1] != 'NONE' or r[3] != 'NONE':
@@ -261,30 +296,31 @@ def main(argv):
     bad += ['weights of %d %d %d' % k for k, w in weights.items() if len(w) != k[2] or w != w[::-1] or min(w) < 0]
     row('E', '%d weight vectors' % len(weights), len(weights) + len(record), bad)
 
-    bad, count = [], 0
-    for I, J in SMALL:
-        N = I * J
-        listing = rulers_in(J, value[J][I])
-        while not exists(I, J, N, listing):
-            N += 1
-            if N > value[J][I]:
-                break
-        if N != value[J][I]:
-            bad.append('H(%d,%d) = %d' % (I, J, N))
-        count += value[J][I] - I * J + 1
-    ruler_count = {}
-    for I, J, N in SMALL_EXCLUDED:
-        listing = rulers_in(J, N)
-        ruler_count[(I, J, N)] = len(listing)
-        if exists(I, J, N, listing):
-            bad.append('exclusion %d %d %d' % (I, J, N))
-        count += 1
-    row('F', '%d values and %d exclusions from the definition' % (len(SMALL), len(SMALL_EXCLUDED)), count, bad)
+    if not records_only:
+        bad, count = [], 0
+        for I, J in SMALL:
+            N = I * J
+            listing = rulers_in(J, value[J][I])
+            while not exists(I, J, N, listing):
+                N += 1
+                if N > value[J][I]:
+                    break
+            if N != value[J][I]:
+                bad.append('H(%d,%d) = %d' % (I, J, N))
+            count += value[J][I] - I * J + 1
+        ruler_count = {}
+        for I, J, N in SMALL_EXCLUDED:
+            listing = rulers_in(J, N)
+            ruler_count[(I, J, N)] = len(listing)
+            if exists(I, J, N, listing):
+                bad.append('exclusion %d %d %d' % (I, J, N))
+            count += 1
+        row('F', '%d values and %d exclusions from the definition' % (len(SMALL), len(SMALL_EXCLUDED)), count, bad)
 
-    for I, J, N in COUNTED:
-        ruler_count[(I, J, N)] = len(rulers_in(J, N))
-    bad = ['%d rulers for %d %d %d' % ((c,) + k) for k, c in ruler_count.items() if record[k][0] != str(c)]
-    row('G', 'numbers of rulers', len(ruler_count), bad)
+        for I, J, N in COUNTED:
+            ruler_count[(I, J, N)] = len(rulers_in(J, N))
+        bad = ['%d rulers for %d %d %d' % ((c,) + k) for k, c in ruler_count.items() if record[k][0] != str(c)]
+        row('G', 'numbers of rulers', len(ruler_count), bad)
 
     code = 0 if failures == 0 else 1
     print('CHECKS=%d' % total)
