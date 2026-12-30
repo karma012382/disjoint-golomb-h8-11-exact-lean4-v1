@@ -279,3 +279,7 @@ are installed, runs the separate integer checker `check/integer_check.py` (85,11
   Golomb rulers, Zenodo, doi:10.5281/zenodo.25508474 (2026).
 - A. Voskresenskii, Refutation of the arbitrary-host disjoint Golomb rulers conjecture via H(2, 9) = 46,
   Zenodo, doi:10.5281/zenodo.25664123 (2026).
+
+## Contact
+
+If you build on these results, please cite this release and let us know: https://thebenchmarque.com/karma-research#krForm
