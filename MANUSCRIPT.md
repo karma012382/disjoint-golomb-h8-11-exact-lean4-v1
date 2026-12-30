@@ -1,6 +1,6 @@
 # Disjoint Golomb rulers: H(8,11) = 93 and neighbouring exact values
 
-Kangsu Kim (KΛRMA Research) · ORCID 0009-0003-3133-8151 · KARMA082@proton.me · Version 1.1 · 2026-12-28
+Kangsu Kim (KΛRMA Research) · ORCID 0009-0003-3133-8151 · KARMA082@proton.me · Version 1.1.1 · 2026-12-30
 
 ## Abstract
 
@@ -161,7 +161,6 @@ recorded in `data/exclusions.txt`; for 9 control cells at a known value both fin
 **The additional exclusion.** The cell `(9,13,131)` was excluded by `search_matrix.c` and by a separately written program, `dgr5.cpp`.
 The latter derives the shorter ruler lengths, chooses its own weights and updates the budget at each node.
 Both enumerate 5,966,304 rulers and report `NONE`. The node counts differ because the searches use different pruning rules.
-The two records in `records/` supersede the exclusion at `N = 130` for this bound.
 The C++ code uses `float` and `double` for weight selection and `double` for timing.
 After rounding, all exclusion decisions use integers. The matrix search reads symmetric integer weights from `records/w131.txt`.
 
@@ -177,7 +176,7 @@ auxiliaries are counted separately). The export is accepted by `leanchecker` and
 axiom, a changed literal in the export, a planted error in each row of the integer checker and three
 planted faults in the search) and checks that each one is rejected.
 
-## 7. Independent integer checks
+## 7. Integer checks
 
 `check/integer_check.py` uses Python integers only and shares no code with the Lean development or the
 C programs. It checks every family of `data/families.json` against the definition and against the Lean
@@ -186,8 +185,7 @@ family for each value and finite upper bound), the exclusion hypotheses and the 
 It checks weight symmetry, solves small cells without weights and recounts selected rulers.
 The full suite performs 85,118 checks with `BAD=0`. The `--records-only` option performs 84,980 of them without a search.
 With `--all`, `search/run_search.py` runs both C programs on every cell in `data/weights.txt`, compares the
-exclusions with the records and checks the control families. The default run covers `J ≤ 12`
-except for `(9,12,112)` in both programs and `(8,11,92)` in `search_lists.c`.
+exclusions with the records and checks the control families.
 
 ## 8. Related work
 
@@ -195,13 +193,11 @@ Kløve [Kl] introduced `H(I,J)`. Shearer [She] and Xiu, Fan and Liang [XFL] exte
 Xu, Xiu, Fan and Liang [XXFL] gave further
 constructions. Shmalo [Sh] proved `H(9,12) ≥ 109`. Shao, Abdollahzadeh Ahangar and Rao [SAR] published the
 data behind the six values credited to them in Section 1. Voskresenskii [Vo] and several GitHub
-repositories formalize in Lean the value `H(2,9) = 46` and refutations of conjectures of [XFL]; they do
-not concern the cells of Theorem 1.
+repositories formalize in Lean the value `H(2,9) = 46` and refutations of conjectures of [XFL].
 
 Sidon–Ramsey numbers concern partitions of the entire interval into Sidon sets of unrestricted sizes.
 Zachary Frazier [Fr] reports `SR(9) = 103`, `SR(10) = 122` and `SR(11) = 146`.
-The upper bound for `SR(9)` has a certificate accepted by an independent checker, and those for `SR(10)` and `SR(11)` come from exhaustive searches.
-These results do not determine the fixed-size packings studied here.
+The upper bound for `SR(9)` has a certificate accepted by a separate checker, and those for `SR(10)` and `SR(11)` come from exhaustive searches.
 
 ## AI-assisted research disclosure
 

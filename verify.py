@@ -16,14 +16,14 @@ Steps of the normal run (all output is ASCII):
    2. hashes      every file against SHA256SUMS.txt (.git/, .lake/ and lake-manifest.json ignored)
    3. clean       text hygiene of every file: UTF-8 without byte order mark, one line-ending style,
                   no control or invisible format characters, non-ASCII characters only from the
-                  Unicode blocks of mathematical text, ASCII-only file
+                  Unicode blocks of mathematical text (SUMMARY_KO.md: also Hangul), ASCII-only file
                   names, configuration files, data and programs; MANUSCRIPT.pdf: a complete PDF file
                   without scripts, links or embedded files
    4. static      Lean sources: no sorry/axiom/native_decide/unsafe/..., imports only inside the
                   package, set_option only from a fixed list; C programs without floating point
    5. python      standard library only, FloatOps=0
    6. checker     check/integer_check.py: BAD=0, EXIT=0, the pinned number of checks
-   7. docs        README.md, MANUSCRIPT.md, MANUSCRIPT.tex, CITATION.cff carry the
+   7. docs        README.md, MANUSCRIPT.md, MANUSCRIPT.tex, SUMMARY_KO.md, CITATION.cff carry the
                   pinned numbers; the theorem order is the same in README.md, STATEMENTS.txt and PUBLIC
    8. tex         MANUSCRIPT.tex: environments, braces, citations, the sections of MANUSCRIPT.md
    8b. search     search/run_search.py: both C programs replay selected cells of data/weights.txt, J <= 12 (C compiler
@@ -58,7 +58,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 PKG = 'DisjointGolomb'
 TOOLCHAIN = 'leanprover/lean4:v4.37.1'
 LEAN_VERSION = '4.37.1'
-DATE = '2026-12-28'
+DATE = '2026-12-30'
 
 PUBLIC = ['family_8_11_93', 'H_8_11_eq_93', 'H_8_11_le_93', 'column_1', 'column_2', 'column_3', 'column_4',
           'column_5', 'column_6', 'column_7', 'column_8', 'H_9_tail', 'H_10_tail', 'H_11_tail', 'H_12_tail',
@@ -101,7 +101,7 @@ name = "DisjointGolomb"
 roots = ["DisjointGolomb"]
 globs = ["DisjointGolomb", "DisjointGolomb.+"]
 '''
-CITATION_LINES = ['version: "1.1.0"', 'date-released: 2026-12-28', 'license: MIT', '  - family-names: Kim',
+CITATION_LINES = ['version: "1.1.1"', 'date-released: 2026-12-30', 'license: MIT', '  - family-names: Kim',
                   '    given-names: Kangsu', '    affiliation: "K\u039bRMA Research"',
                   '    orcid: "https://orcid.org/0009-0003-3133-8151"', '    email: KARMA082@proton.me']
 # strings that each document must contain
@@ -151,6 +151,9 @@ DISALLOWED = re.compile('[^\n\x20-\x7e' + ''.join('\\U%08x-\\U%08x' % r for r in
 NOT_ASCII = re.compile('[^\n\x20-\x7e]')
 BINARY = {'MANUSCRIPT.pdf'}
 ASCII_ONLY = {'verify.py', 'lakefile.toml', 'lean-toolchain', '.gitattributes', 'SHA256SUMS.txt', 'LICENSE'}
+# SUMMARY_KO.md may also contain Hangul (syllables, jamo, compatibility jamo)
+KOREAN = {'SUMMARY_KO.md', 'records/README_KO.md'}
+DISALLOWED_KO = re.compile('[^\n\x20-\x7e\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3' + ''.join('\\U%08x-\\U%08x' % r for r in ALLOWED) + ']')
 FILE_NAME = re.compile(r'^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$')
 DIAGNOSTIC = re.compile(r'(?im)(?:^|:\d+:\d+:\s*)(warning|error):')
 
@@ -288,7 +291,7 @@ def check_clean(files):
         if '\r' in text:
             need(text.count('\r') == text.count('\r\n') == text.count('\n'), '%s: mixed line endings or bare CR' % f)
             text = text.replace('\r\n', '\n')
-        m = DISALLOWED.search(text)
+        m = (DISALLOWED_KO if f in KOREAN else DISALLOWED).search(text)
         if m is not None:
             code = ord(m.group())
             kind = 'control character' if code < 0x20 or 0x7f <= code < 0xa0 else 'character outside the allowed blocks'

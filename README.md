@@ -1,6 +1,6 @@
-# disjoint-golomb-h8-11-exact-lean4 (v1.1)
+# disjoint-golomb-h8-11-exact-lean4 (v1.1.1)
 
-**Version 1.1.0 · Disjoint Golomb rulers. Lean 4 proofs of the upper bounds and exhaustive searches for the lower bounds**
+**Version 1.1.1 · Disjoint Golomb rulers. Lean 4 proofs of the upper bounds and exhaustive searches for the lower bounds**
 
 Nine disjoint Golomb rulers with 12 marks need `{1,…,113}`, and eight with 11 marks need `{1,…,93}`.
 Kløve defined `H(I,J)` as the least `N` such that `{1,…,N}` contains `I` pairwise disjoint Golomb
@@ -23,7 +23,7 @@ For `(9,13,131)` the programs are `search_matrix.c` and `dgr5.cpp`. The Lean the
 hypotheses (`¬ HasDGR I J (N−1)`).
 
 **Author:** Kangsu Kim (KΛRMA Research), ORCID [0009-0003-3133-8151](https://orcid.org/0009-0003-3133-8151),
-KARMA082@proton.me. 2026-12-28. **License:** MIT (see `LICENSE`).
+KARMA082@proton.me. 2026-12-30. **License:** MIT (see `LICENSE`).
 
 **AI-assisted research disclosure:** Large language models (Claude Opus, Gemini, and GPT/Codex) were used in proof search, exact-integer verification, Lean 4 formalization, and drafting. I directed the research, set the verification standards, reviewed all results, and take full responsibility for the content.
 
@@ -204,7 +204,7 @@ problem (Zenodo 25664123 and several GitHub repositories) concern conjectures of
 
 Sidon–Ramsey numbers concern partitions of the entire interval into Sidon sets of unrestricted sizes.
 Zachary Frazier (Zenodo 25674826) reports `SR(9) = 103`, `SR(10) = 122` and `SR(11) = 146`.
-The upper bound for `SR(9)` has a certificate accepted by an independent checker, and those for `SR(10)` and `SR(11)` come from exhaustive searches.
+The upper bound for `SR(9)` has a certificate accepted by a separate checker, and those for `SR(10)` and `SR(11)` come from exhaustive searches.
 
 ## How to verify
 
@@ -217,7 +217,7 @@ Requirements: [elan](https://github.com/leanprover/elan) (it installs Lean 4.37.
 least 16 GB of free memory (for `leanchecker` and `nanoda`). No Mathlib and no network access.
 
 ```
-python3 verify.py                    # Lean, integer checks, shorter search cells with J <= 12 (time varies)
+python3 verify.py                    # Lean, integer checks, selected search cells with J <= 12 (time varies)
 python3 verify.py --search           # the same with every cell of data/weights.txt (several hours)
 python3 search/run_search.py --all   # only the search, both C programs on data/weights.txt
 python3 verify.py --force-fail       # plants faults one at a time; must end with EXIT=1
@@ -230,7 +230,7 @@ exclusions with the records and checks the control families.
 `#print axioms` on every declaration (1,791 in all, none depends on an axiom), traces every
 declaration directly, compares the printed statements with `STATEMENTS.txt`, exports the library and
 checks it with `leanchecker` and `nanoda` (`permitted_axioms []`, 2,719 declarations) when they
-are installed, runs the independent integer checker `check/integer_check.py` (85,118 checks,
+are installed, runs the separate integer checker `check/integer_check.py` (85,118 checks,
 `FloatOps=0`), and compiles and runs the two C programs. It prints `EXIT=0` on success.
 `leanchecker` ships with Lean; `nanoda` is at https://github.com/ammkrn/nanoda_lib (set
 `NANODA=/path/to/nanoda_bin`).
@@ -242,11 +242,11 @@ are installed, runs the independent integer checker `check/integer_check.py` (85
 | `src/DisjointGolomb/` | Lean sources (52 modules, core only) |
 | `STATEMENTS.txt` | printed statements of the 47 theorems and the definitions they use |
 | `search/` | the two C programs, the separate C++ source, `common.h`, and `run_search.py` (compile, run, compare) |
-| `records/` | `pk131.log`, `M913_N131.log` (excerpt: ruler lengths and N = 131), `w131.txt` |
+| `records/` | `pk131.log`, `M913_N131.log`, `w131.txt` |
 | `data/weights.txt` | the cells and their point weights (input of the C programs) |
 | `data/exclusions.txt` | results of both C programs for the 63 original exclusions: ruler counts and search nodes |
 | `data/families.json`, `data/values.json` | the families of the Lean sources, the table of values |
-| `check/integer_check.py` | independent integer checker (Python integers only) |
+| `check/integer_check.py` | separate integer checker (Python integers only) |
 | `tools/` | Lean scripts used by `verify.py` (axiom scan, statements) |
 | `MANUSCRIPT.md`, `MANUSCRIPT.tex` | the manuscript |
 | `MANUSCRIPT.pdf` | the manuscript compiled from `MANUSCRIPT.tex` (pdfLaTeX) |

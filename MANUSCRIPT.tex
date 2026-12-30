@@ -16,7 +16,7 @@
 
 \title{Disjoint Golomb rulers\\[3pt]$H(8,11)=93$ and neighbouring exact values}
 \author{Kangsu Kim\\ K\(\Lambda\)RMA Research\\ ORCID 0009-0003-3133-8151\\ \texttt{KARMA082@proton.me}}
-\date{Version 1.1 \quad 2026-12-28}
+\date{Version 1.1.1 \quad 2026-12-30}
 
 \begin{document}
 \maketitle
@@ -197,7 +197,6 @@ a family. The cell $(8,11,92)$ has 2{,}328{,}072 rulers.
 \paragraph{The additional exclusion.} The cell $(9,13,131)$ was excluded by \lean{search\_matrix.c} and by a separately written program, \lean{dgr5.cpp}.
 The latter derives the shorter ruler lengths, chooses its own weights and updates the budget at each node.
 Both enumerate 5{,}966{,}304 rulers and report \lean{NONE}. The node counts differ because the searches use different pruning rules.
-The two records in \lean{records/} supersede the exclusion at $N = 130$ for this bound.
 The C++ code uses \lean{float} and \lean{double} for weight selection and \lean{double} for timing.
 After rounding, all exclusion decisions use integers. The matrix search reads symmetric integer weights from \lean{records/w131.txt}.
 
@@ -213,7 +212,7 @@ compiler auxiliaries are counted separately). The export is accepted by \lean{le
 statement, a \lean{sorry}, an axiom, a changed literal in the export, a planted error in each row of the
 integer checker and three planted faults in the search) and checks that each one is rejected.
 
-\section{Independent integer checks}
+\section{Integer checks}
 
 \lean{check/integer\_check.py} uses Python integers only and shares no code with the Lean development or
 the C programs. It checks every family of \lean{data/families.json} against the definition and against
@@ -222,8 +221,7 @@ the Lean sources, the seed families of the regular tails, the table \lean{data/v
 It checks weight symmetry, solves small cells without weights and recounts selected rulers.
 The full suite performs 85,118 checks with \lean{BAD=0}. The \lean{{-}{-}records-only} option performs 84,980 of them without a search.
 With \lean{{-}{-}all}, \lean{search/run\_search.py} runs both C programs on every cell in \lean{data/weights.txt}, compares the
-exclusions with the records and checks the control families. The default run covers $J \le  12$
-except for $(9,12,112)$ in both programs and $(8,11,92)$ in \lean{search\_lists.c}.
+exclusions with the records and checks the control families.
 
 \section{Related work}
 
@@ -232,12 +230,11 @@ Xu, Xiu, Fan and Liang~\cite{XXFL} gave further
 constructions. Shmalo~\cite{Sh} proved $H(9,12)\ge 109$. Shao, Abdollahzadeh Ahangar and Rao~\cite{SAR}
 published the data behind the six values credited to them in the introduction. Voskresenskii~\cite{Vo}
 and several GitHub repositories formalize in Lean the value $H(2,9)=46$ and refutations of conjectures
-of~\cite{XFL}; they do not concern the cells of Theorem~1.
+of~\cite{XFL}.
 
 Sidon--Ramsey numbers concern partitions of the entire interval into Sidon sets of unrestricted sizes.
 Zachary Frazier \cite{Fr} reports $SR(9) = 103$, $SR(10) = 122$ and $SR(11) = 146$.
-The upper bound for $SR(9)$ has a certificate accepted by an independent checker, and those for $SR(10)$ and $SR(11)$ come from exhaustive searches.
-These results do not determine the fixed-size packings studied here.
+The upper bound for $SR(9)$ has a certificate accepted by a separate checker, and those for $SR(10)$ and $SR(11)$ come from exhaustive searches.
 
 \section*{AI-assisted research disclosure}
 
