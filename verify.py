@@ -16,14 +16,14 @@ Steps of the normal run (all output is ASCII):
    2. hashes      every file against SHA256SUMS.txt (.git/, .lake/ and lake-manifest.json ignored)
    3. clean       text hygiene of every file: UTF-8 without byte order mark, one line-ending style,
                   no control or invisible format characters, non-ASCII characters only from the
-                  Unicode blocks of mathematical text (SUMMARY_KO.md: also Hangul), ASCII-only file
+                  Unicode blocks of mathematical text, ASCII-only file
                   names, configuration files, data and programs; MANUSCRIPT.pdf: a complete PDF file
                   without scripts, links or embedded files
    4. static      Lean sources: no sorry/axiom/native_decide/unsafe/..., imports only inside the
                   package, set_option only from a fixed list; C programs without floating point
    5. python      standard library only, FloatOps=0
    6. checker     check/integer_check.py: BAD=0, EXIT=0, the pinned number of checks
-   7. docs        README.md, MANUSCRIPT.md, MANUSCRIPT.tex, SUMMARY_KO.md, CITATION.cff carry the
+   7. docs        README.md, MANUSCRIPT.md, MANUSCRIPT.tex, CITATION.cff carry the
                   pinned numbers; the theorem order is the same in README.md, STATEMENTS.txt and PUBLIC
    8. tex         MANUSCRIPT.tex: environments, braces, citations, the sections of MANUSCRIPT.md
    8b. search     search/run_search.py: both C programs replay selected cells of data/weights.txt, J <= 12 (C compiler
@@ -79,15 +79,15 @@ NANODA_DECLS = 2719
 RECORDS_ONLY = False
 CHECKER_CHECKS = 85118
 RECORD_CHECKS = 84980
-LISTED_FILES = 81      # files listed in SHA256SUMS.txt (every file except SHA256SUMS.txt itself)
+LISTED_FILES = 79      # files listed in SHA256SUMS.txt (every file except SHA256SUMS.txt itself)
 
-REQUIRED = ['README.md', 'MANUSCRIPT.md', 'MANUSCRIPT.tex', 'MANUSCRIPT.pdf', 'SUMMARY_KO.md',
+REQUIRED = ['README.md', 'MANUSCRIPT.md', 'MANUSCRIPT.tex', 'MANUSCRIPT.pdf',
             'CITATION.cff', 'LICENSE', 'lean-toolchain', 'lakefile.toml', '.gitattributes', 'verify.py',
             'SHA256SUMS.txt', 'STATEMENTS.txt', 'check/integer_check.py',
             'src/DisjointGolomb/Definitions.lean', 'tools/AxiomScan.lean', 'tools/AllAxioms.lean',
             'tools/Statements.lean', 'data/exclusions.txt', 'data/families.json', 'data/values.json',
             'data/weights.txt', 'search/common.h', 'search/run_search.py', 'search/search_lists.c',
-            'search/search_matrix.c', 'search/dgr5.cpp', 'records/README_KO.md',
+            'search/search_matrix.c', 'search/dgr5.cpp',
             'records/M913_N131.log', 'records/pk131.log', 'records/w131.txt']
 LAKEFILE = '''name = "disjoint-golomb-h8-11-exact-lean4"
 version = "1.0.0"
@@ -109,7 +109,6 @@ DOC_PINS = {
     'README.md': ['85,118', '1,791', '11', '52', '2,719', '47', '25674826', 'Kangsu Kim', 'KARMA082@proton.me', '0009-0003-3133-8151', 'Large language models (Claude Opus, Gemini, and GPT/Codex) were used in proof search, exact-integer verification, Lean 4 formalization, and drafting. I directed the research, set the verification standards, reviewed all results, and take full responsibility for the content.', 'H(8,11)', '25508474', '113'],
     'MANUSCRIPT.md': ['85,118', '1,791', '11', '52', '2,719', '47', '25674826', '825', 'Kangsu Kim', 'KARMA082@proton.me', '0009-0003-3133-8151', 'Large language models (Claude Opus, Gemini, and GPT/Codex) were used in proof search, exact-integer verification, Lean 4 formalization, and drafting. I directed the research, set the verification standards, reviewed all results, and take full responsibility for the content.', 'H(8,11)', '25508474', '113'],
     'MANUSCRIPT.tex': ['85,118', '1,791', '11', '52', '2,719', '47', '25674826', '825', 'Kangsu Kim', 'KARMA082@proton.me', '0009-0003-3133-8151', 'Large language models (Claude Opus, Gemini, and GPT/Codex) were used in proof search, exact-integer verification, Lean 4 formalization, and drafting. I directed the research, set the verification standards, reviewed all results, and take full responsibility for the content.', 'H(8,11)', '25508474', '113'],
-    'SUMMARY_KO.md': ['85,118', '1,791', '52', '2,719', 'Kangsu Kim', 'KARMA082@proton.me', '0009-0003-3133-8151'],
     'CITATION.cff': ['given-names: Kangsu', 'KARMA082@proton.me', '0009-0003-3133-8151'],
 }
 # (document, old, new, expected complaint) for --force-fail
@@ -117,7 +116,6 @@ DOC_PLANTS = [
     ('README.md', '1,791', '9,998', 'README.md lacks: 1,791'),
     ('MANUSCRIPT.md', '25508474', '25508478', 'MANUSCRIPT.md lacks: 25508474'),
     ('MANUSCRIPT.tex', '2,719', '9,999', 'MANUSCRIPT.tex lacks: 2,719'),
-    ('SUMMARY_KO.md', '52', '58', 'SUMMARY_KO.md lacks: 52'),
     ('CITATION.cff', '0009-0003-3133-8151', '0009-0003-3133-8158', 'CITATION.cff lacks: 0009-0003-3133-8151'),
 ]
 DEFINITIONS = 'src/DisjointGolomb/Definitions.lean'
@@ -153,9 +151,6 @@ DISALLOWED = re.compile('[^\n\x20-\x7e' + ''.join('\\U%08x-\\U%08x' % r for r in
 NOT_ASCII = re.compile('[^\n\x20-\x7e]')
 BINARY = {'MANUSCRIPT.pdf'}
 ASCII_ONLY = {'verify.py', 'lakefile.toml', 'lean-toolchain', '.gitattributes', 'SHA256SUMS.txt', 'LICENSE'}
-# SUMMARY_KO.md may also contain Hangul (syllables, jamo, compatibility jamo)
-KOREAN = {'SUMMARY_KO.md', 'records/README_KO.md'}
-DISALLOWED_KO = re.compile('[^\n\x20-\x7e\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3' + ''.join('\\U%08x-\\U%08x' % r for r in ALLOWED) + ']')
 FILE_NAME = re.compile(r'^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$')
 DIAGNOSTIC = re.compile(r'(?im)(?:^|:\d+:\d+:\s*)(warning|error):')
 
@@ -293,7 +288,7 @@ def check_clean(files):
         if '\r' in text:
             need(text.count('\r') == text.count('\r\n') == text.count('\n'), '%s: mixed line endings or bare CR' % f)
             text = text.replace('\r\n', '\n')
-        m = (DISALLOWED_KO if f in KOREAN else DISALLOWED).search(text)
+        m = DISALLOWED.search(text)
         if m is not None:
             code = ord(m.group())
             kind = 'control character' if code < 0x20 or 0x7f <= code < 0xa0 else 'character outside the allowed blocks'
