@@ -175,7 +175,6 @@ in increasing order. Both programs report `NONE` on the 63 original exclusions a
 The cell `(9,13,131)` was excluded by `search_matrix.c` and by a separately written program, `dgr5.cpp`.
 The latter derives the shorter ruler lengths, chooses its own weights and updates the budget at each node.
 Both enumerate 5,966,304 rulers and report `NONE`. The node counts differ because the searches use different pruning rules.
-The two records in `records/` supersede the exclusion at `N = 130` for this bound.
 The C++ code uses `float` and `double` for weight selection and `double` for timing.
 After rounding, all exclusion decisions use integers. The matrix search reads symmetric integer weights from `records/w131.txt`.
 
@@ -192,8 +191,6 @@ g++ -O3 -march=native -std=c++20 -static -o ../dgr5 search/dgr5.cpp
 ```
 
 The commands above repeat the two searches at `N = 131`.
-The commands place both executables in the parent directory to keep the package file list unchanged.
-The archived C++ run used g++ 16.2.0. Its source retains the historical name `dgr3` in a comment.
 A replay may choose different integer weights. Compare the ruler count and verdict.
 
 ## Relation to other work
@@ -203,35 +200,31 @@ Xu, Xiu, Fan and Liang
 (arXiv:2409.14409) gave further constructions. Shmalo determined `H(9,12) ≥ 109`. Shao, Abdollahzadeh
 Ahangar and Rao (Zenodo 25508474) published partitions of length 99, 120 and 156 and exhaustive counts
 that give the six values credited to them above. Recent Lean formalizations of the disjoint Golomb ruler
-problem (Zenodo 25664123 and several GitHub repositories) concern conjectures of Xiu, Fan and Liang,
-not the cells determined here.
+problem (Zenodo 25664123 and several GitHub repositories) concern conjectures of Xiu, Fan and Liang.
 
 Sidon–Ramsey numbers concern partitions of the entire interval into Sidon sets of unrestricted sizes.
 Zachary Frazier (Zenodo 25674826) reports `SR(9) = 103`, `SR(10) = 122` and `SR(11) = 146`.
 The upper bound for `SR(9)` has a certificate accepted by an independent checker, and those for `SR(10)` and `SR(11)` come from exhaustive searches.
-These results do not determine the fixed-size packings studied here.
 
 ## How to verify
 
 For an offline package check with Python alone, use `python3 verify.py --records-only`.
 Add `--force-fail` for the corresponding fault tests. This mode checks hashes, source structure,
 the public lists, families, partitions, bounds, weights and records (84,980 integer checks).
-It skips all searches, Lean builds and kernel replays.
 
 Requirements: [elan](https://github.com/leanprover/elan) (it installs Lean 4.37.1 from
 `lean-toolchain`), Python 3.8 or later, a C11 compiler with POSIX threads for the search, and at
 least 16 GB of free memory (for `leanchecker` and `nanoda`). No Mathlib and no network access.
 
 ```
-python3 verify.py                    # Lean, integer checks, search cells with J <= 12 (time varies)
+python3 verify.py                    # Lean, integer checks, shorter search cells with J <= 12 (time varies)
 python3 verify.py --search           # the same with every cell of data/weights.txt (several hours)
 python3 search/run_search.py --all   # only the search, both C programs on data/weights.txt
 python3 verify.py --force-fail       # plants faults one at a time; must end with EXIT=1
 ```
 
 With `--all`, `search/run_search.py` runs both C programs on every cell of `data/weights.txt`, compares the
-exclusions with the records and checks the control families. The default run covers `J ≤ 12`
-except for `(9,12,112)` in both programs and `(8,11,92)` in `search_lists.c`.
+exclusions with the records and checks the control families.
 
 `verify.py` checks the file list and `SHA256SUMS.txt`, builds the library serially from scratch, runs
 `#print axioms` on every declaration (1,791 in all, none depends on an axiom), traces every
@@ -249,7 +242,7 @@ are installed, runs the independent integer checker `check/integer_check.py` (85
 | `src/DisjointGolomb/` | Lean sources (52 modules, core only) |
 | `STATEMENTS.txt` | printed statements of the 47 theorems and the definitions they use |
 | `search/` | the two C programs, the separate C++ source, `common.h`, and `run_search.py` (compile, run, compare) |
-| `records/` | `pk131.log`, `M913_N131.log`, `w131.txt` and a Korean guide |
+| `records/` | `pk131.log`, `M913_N131.log` (excerpt: ruler lengths and N = 131), `w131.txt` |
 | `data/weights.txt` | the cells and their point weights (input of the C programs) |
 | `data/exclusions.txt` | results of both C programs for the 63 original exclusions: ruler counts and search nodes |
 | `data/families.json`, `data/values.json` | the families of the Lean sources, the table of values |
@@ -257,7 +250,6 @@ are installed, runs the independent integer checker `check/integer_check.py` (85
 | `tools/` | Lean scripts used by `verify.py` (axiom scan, statements) |
 | `MANUSCRIPT.md`, `MANUSCRIPT.tex` | the manuscript |
 | `MANUSCRIPT.pdf` | the manuscript compiled from `MANUSCRIPT.tex` (pdfLaTeX) |
-| `SUMMARY_KO.md` | summary in Korean |
 | `verify.py`, `SHA256SUMS.txt` | verification script, checksums |
 
 ## References
